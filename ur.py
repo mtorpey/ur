@@ -14,11 +14,13 @@ def print_board(height, width):
     ]
 
     def is_on_board(row, col):
-        return (row >= 0 and row < width and col >= 0 and col < height and row != 4 and col != 5)
+        return (row >= 0 and row < height and
+                col >= 0 and col < width and
+                (row == 1 or col < 4 or col > 5))
 
     cell_width = 3
     strs = []
-    
+
     # Draw the edges
     str = []
     str += "#"
@@ -61,9 +63,9 @@ def print_board(height, width):
                 id = 0;
                 if not (row-1 < 0 or strs[row-1][col] == " "): # up
                     id += 8
-                if not (col+1 >= width or strs[row][col+1] == " "): # right
+                if not (col+1 >= len(strs[row]) or strs[row][col+1] == " "): # right
                     id += 4
-                if not (row+1 >= height or strs[row+1][col] == " "): # down
+                if not (row+1 >= len(strs) or strs[row+1][col] == " "): # down
                     id += 2
                 if not (col-1 < 0 or strs[row][col-1] == " "): # left
                     id += 1
@@ -71,12 +73,12 @@ def print_board(height, width):
                 corners = [" ", "A", "A", box[3], "A", box[0], box[2], box[8],
                            "A", box[5], box[1], box[7], box[4], box[9], box[6],
                            box[10]];
-                corners = "0123456789ABCDEF"
                 strs[row][col] = corners[id]
-        
+
+    # Print the board
     for str in strs:
         print "".join(str)
 
     
 
-print_board(8, 8)
+print_board(3, 8)
