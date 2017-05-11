@@ -12,12 +12,16 @@ def print_board(height, width):
         u'\u2534', # _|_9
         u'\u253C'  # + 10
     ]
+
+    def is_off_board(row, col):
+        return (row < 0 or row >= width or col < 0 or col >= height)
+
     cell_width = 3
     str = ""
     str += box[2]
     for col in range(width):
         str += box[0]*cell_width
-        if col == width - 1: # last column
+        if is_off_board(0, col + 1):
             str += box[3]
         else:
             str += box[8]
@@ -28,23 +32,25 @@ def print_board(height, width):
             str += " "*cell_width
             str += box[1]
         str += "\n"
-        if row == height - 1: # last row
+        if is_off_board(row + 1, col):
             str += box[4]
-        else: # not last row
+        else:
             str += box[6]
         for col in range(width):
             str += box[0]*cell_width
-            if col == width - 1: # last column
-                if row == height - 1: # last row
+            if is_off_board(row, col + 1): # last column
+                if is_off_board(row + 1, col): # last row
                     str += box[5]
-                else: # not last row
+                else:
                     str += box[7]
             else:
-                if row == height - 1: # last row
+                if is_off_board(row + 1, col): # last row
                     str += box[9]
-                else: # not last row
+                else:
                     str += box[10]
         str += "\n"
     print str
+
+    
 
 print_board(8, 8)
