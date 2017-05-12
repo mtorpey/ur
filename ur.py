@@ -20,8 +20,8 @@ def print_board(game_state):
 
     def cell_char(game_state, row, col):
         return cell_chars[game_state.get_space(row, col)]
-        
-    
+
+
     def is_on_board(row, col):
         return (row >= 0 and row < height and
                 col >= 0 and col < width and
@@ -94,13 +94,27 @@ def print_board(game_state):
     lines[5][18] = str(game_state.get_stock(0))
     lines[1][18] = str(game_state.get_stock(1))
 
+    # Add the number home
+    lines[5][22] = str(game_state.get_home(0))
+    lines[1][22] = str(game_state.get_home(1))
+
     # Print the board
     for line in lines:
         print "".join(line)
 
-
+    # Print a blank line
+    print ""
 
 game_state = GameState(nr_stones = 7)
-game_state.add_stone(0, 3)
-game_state.add_stone(1, 5)
+
 print_board(game_state)
+game_state.bear_on(0, 3)
+game_state.bear_on(1, 2)
+
+for i in range(6):
+    game_state.move(0, 3 + i*2, 2)
+    print_board(game_state)
+
+for i in range(5):
+    game_state.move(1, 2 + i*3, 3)
+    print_board(game_state)

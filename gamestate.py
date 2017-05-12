@@ -1,22 +1,104 @@
+from random import randint
+
 class GameState:
     def __init__(self, nr_stones = 7):
+        # Simple path
         self.path_length = 14
-        self.path_to_row = [None] + [2]*4 + [1]*8 + [2]*2
-        self.path_to_col = [None, 3, 2, 1, 0, 0, 1, 2, 3, 4, 5, 6, 7, 7, 6]
+        self.path_to_row = [[None] + [2]*4 + [1]*8 + [2]*2,
+                            [None] + [0]*4 + [1]*8 + [0]*2]
+        self.path_to_col = [[None, 3, 2, 1, 0, 0, 1, 2, 3, 4, 5, 6, 7, 7, 6]]*2
+
+        # 0 = P0, 1 = P1, 2 = Empty, 3 = Off board
         self.spaces = [ [2, 2, 2, 2, 3, 3, 2, 2],
                         [2, 2, 2, 2, 2, 2, 2, 2],
                         [2, 2, 2, 2, 3, 3, 2, 2] ]
+        self.nr_dice = 4
+
+        self.height = 3
+        self.width = 8
         self.stock = [nr_stones, nr_stones]
         self.home = [0, 0]
+        self.stones = [[], []]
+
+        self.last_roll = 0
+
+    def path_coords(self, player_no, path_pos):
+        assert path_pos <= self.path_length
+        row = self.path_to_row[player_no][path_pos]
+        col = self.path_to_col[player_no][path_pos]
+        assert row >= 0 and row < self.height
+        assert col >= 0 and col < self.width
+        assert self.get_space(row, col) < 3
+        return (row, col)
+
+    def bear_on(self, player_no, roll):
+        assert self.stock[player_no] > 0
+        self.stock[player_no] -= 1
+        self.add_stone(player_no, roll)
 
     def add_stone(self, player_no, path_pos):
         assert path_pos <= self.path_length
-        assert self.spaces[self.path_to_row[path_pos]][self.path_to_col[path_pos]] == 2
-        self.stock[player_no] -= 1
-        self.spaces[self.path_to_row[path_pos]][self.path_to_col[path_pos]] = player_no
+        row, col = self.path_coords(player_no, path_pos)
+        assert self.spaces[row][col] == 2
+        self.spaces[row][col] = player_no
+        self.stones[player_no].append(path_pos)
+
+    def remove_stone(self, player_no, path_pos):
+        assert path_pos in self.stones[player_no]
+        self.stones[player_no].remove(path_pos)
+        row, col = self.path_coords(player_no, path_pos)
+        self.spaces[row][col] = 2
+
+    def is_legal_move(self, player_no, path_from, roll):
+        assert path_from >= 0 and path_from <= self.path_length
+
+        if self.get_path_space(player_no, path_from) != player_no:
+            return False
+        path_to = path_from + roll
+        if path_to > self.path_length: # and we don't require an exact roll
+            return True
+        if self.get_path_space(player_no, path_to) == player_no:
+            return False
+        return True
+
+    def move(self, player_no, path_from, roll):
+        assert self.is_legal_move(player_no, path_from, roll)
+        self.remove_stone(player_no, path_from)
+        path_to = path_from + roll
+        if path_to > self.path_length: # and we don't require an exact roll
+            self.home[player_no] += 1
+        else:
+            if self.get_path_space(player_no, path_to) == 1-player_no:
+                self.remove_stone(player_no-1, other_path(player_no, path_to))
+                self.stock[1-player_no] += 1
+            self.add_stone(player_no, path_to)
+
+    def roll(self):
+        x = 0
+        for i in range(self.nr_dice):
+            x += randint(0, 1)
+        self.last_roll = x
+        return x
 
     def get_space(self, row, col):
         return self.spaces[row][col]
 
+    def get_path_space(self, player_no, path_pos):
+        row, col = self.path_coords(player_no, path_pos)
+        return self.get_space(row, col)
+
+    def other_path(self, player_no, path_pos):
+        row, col = self.path_coords(player_no, path_pos)
+        for i in range(path_length + 1):
+            if self.path_to_row[player_no-1][i] == row and self.path_to_col[player_no-1][i] == col:
+                return i
+
+
     def get_stock(self, player_no):
         return self.stock[player_no]
+
+    def get_home(self, player_no):
+        return self.home[player_no]
+
+    def get_stones(self, player_no):
+        return self.stones[player_no]
