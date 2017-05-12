@@ -35,16 +35,16 @@ class GameState:
     def bear_on(self, player_no, roll):
         assert self.stock[player_no] > 0
         self.stock[player_no] -= 1
-        self.add_stone(player_no, roll)
+        self.__add_stone(player_no, roll)
 
-    def add_stone(self, player_no, path_pos):
+    def __add_stone(self, player_no, path_pos):
         assert path_pos <= self.path_length
         row, col = self.path_coords(player_no, path_pos)
         assert self.spaces[row][col] == 2
         self.spaces[row][col] = player_no
         self.stones[player_no].append(path_pos)
 
-    def remove_stone(self, player_no, path_pos):
+    def __remove_stone(self, player_no, path_pos):
         assert path_pos in self.stones[player_no]
         self.stones[player_no].remove(path_pos)
         row, col = self.path_coords(player_no, path_pos)
@@ -64,22 +64,30 @@ class GameState:
 
     def move(self, player_no, path_from, roll):
         assert self.is_legal_move(player_no, path_from, roll)
-        self.remove_stone(player_no, path_from)
+        self.__remove_stone(player_no, path_from)
         path_to = path_from + roll
         if path_to > self.path_length: # and we don't require an exact roll
             self.home[player_no] += 1
         else:
             if self.get_path_space(player_no, path_to) == 1-player_no:
-                self.remove_stone(player_no-1, other_path(player_no, path_to))
+                self.__remove_stone(player_no-1,
+                                    __other_path(player_no, path_to))
                 self.stock[1-player_no] += 1
-            self.add_stone(player_no, path_to)
+            self.__add_stone(player_no, path_to)
 
-    def roll(self):
+    def __roll(self):
         x = 0
         for i in range(self.nr_dice):
             x += randint(0, 1)
         self.last_roll = x
         return x
+
+    def __other_path(self, player_no, path_pos):
+        row, col = self.path_coords(player_no, path_pos)
+        for i in range(path_length + 1):
+            if self.path_to_row[player_no-1][i] == row and \
+               self.path_to_col[player_no-1][i] == col:
+                return i
 
     def get_space(self, row, col):
         return self.spaces[row][col]
@@ -87,12 +95,6 @@ class GameState:
     def get_path_space(self, player_no, path_pos):
         row, col = self.path_coords(player_no, path_pos)
         return self.get_space(row, col)
-
-    def other_path(self, player_no, path_pos):
-        row, col = self.path_coords(player_no, path_pos)
-        for i in range(path_length + 1):
-            if self.path_to_row[player_no-1][i] == row and self.path_to_col[player_no-1][i] == col:
-                return i
 
 
     def get_stock(self, player_no):
