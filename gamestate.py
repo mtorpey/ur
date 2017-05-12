@@ -22,6 +22,7 @@ class GameState:
 
         self.last_roll = 0
         self.current_player = randint(0, 1)
+        self.has_rolled = False
 
     def path_coords(self, player_no, path_pos):
         assert path_pos <= self.path_length
@@ -76,11 +77,9 @@ class GameState:
             self.__add_stone(player_no, path_to)
 
     def __roll(self):
-        x = 0
+        self.last_roll = 0
         for i in range(self.nr_dice):
             x += randint(0, 1)
-        self.last_roll = x
-        return x
 
     def __other_path(self, player_no, path_pos):
         row, col = self.path_coords(player_no, path_pos)
@@ -96,7 +95,6 @@ class GameState:
         row, col = self.path_coords(player_no, path_pos)
         return self.get_space(row, col)
 
-
     def get_stock(self, player_no):
         return self.stock[player_no]
 
@@ -107,4 +105,9 @@ class GameState:
         return self.stones[player_no]
 
     def get_current_player(self):
-        return current_player
+        return self.current_player
+
+    def roll_dice(self):
+        assert not self.has_rolled
+        self.__roll()
+        return self.last_roll
