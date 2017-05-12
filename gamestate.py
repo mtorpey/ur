@@ -21,6 +21,7 @@ class GameState:
         self.stones = [[], []]
 
         self.last_roll = 0
+        self.current_player = randint(0, 1)
 
     def path_coords(self, player_no, path_pos):
         assert path_pos <= self.path_length
@@ -102,3 +103,6 @@ class GameState:
 
     def get_stones(self, player_no):
         return self.stones[player_no]
+
+    def get_current_player(self):
+        return current_player
