@@ -1,4 +1,7 @@
-def print_board(height, width):
+from gamestate import GameState
+
+def print_board(game_state):
+
     box = [
         u'\u2500', # -  0
         u'\u2502', # |  1
@@ -13,72 +16,91 @@ def print_board(height, width):
         u'\u253C'  # + 10
     ]
 
+    cell_chars = {0:'O', 1:'X', 2:' ', 3:' '}
+
+    def cell_char(game_state, row, col):
+        return cell_chars[game_state.contents(row, col)]
+        
+    
     def is_on_board(row, col):
         return (row >= 0 and row < height and
                 col >= 0 and col < width and
                 (row == 1 or col < 4 or col > 5))
 
+    height = 3
+    width = 8
     cell_width = 3
-    strs = []
+    lines = []
 
     # Draw the edges
-    str = []
-    str += "#"
+    line = []
+    line += "#"
     for col in range(width):
         if is_on_board(0, col):
-            str += box[0]*cell_width
+            line += box[0]*cell_width
         else:
-            str += " "*cell_width
-        str += "#"
-    strs.append(str)
-    str = ""
+            line += " "*cell_width
+        line += "#"
+    lines.append(line)
+    line = ""
     for row in range(height):
         if is_on_board(row, 0):
-            str += box[1]
+            line += box[1]
         else:
-            str += " "
+            line += " "
         for col in range(width):
-            str += " "*cell_width
+            line += " " + cell_char(game_state, row, col) + " "
             if is_on_board(row, col) or is_on_board(row, col + 1):
-                str += box[1]
+                line += box[1]
             else:
-                str += " "
-        strs.append(str)
-        str = ""
-        str += "#"
+                line += " "
+        lines.append(line)
+        line = ""
+        line += "#"
         for col in range(width):
             if is_on_board(row, col) or is_on_board(row + 1, col):
-                str += box[0]*cell_width
+                line += box[0]*cell_width
             else:
-                str += " "*cell_width
-            str += "#"
-        strs.append(str)
-        str = ""
+                line += " "*cell_width
+            line += "#"
+        lines.append(line)
+        line = ""
 
     # Draw the corners
-    for row in range(len(strs)):
-        strs[row] = list(strs[row])
-        for col in range(len(strs[row])):
-            if strs[row][col] == '#':
+    for row in range(len(lines)):
+        lines[row] = list(lines[row])
+        for col in range(len(lines[row])):
+            if lines[row][col] == '#':
                 id = 0;
-                if not (row-1 < 0 or strs[row-1][col] == " "): # up
+                if not (row-1 < 0 or lines[row-1][col] == " "): # up
                     id += 8
-                if not (col+1 >= len(strs[row]) or strs[row][col+1] == " "): # right
+                if not (col+1 >= len(lines[row]) or lines[row][col+1] == " "): # right
                     id += 4
-                if not (row+1 >= len(strs) or strs[row+1][col] == " "): # down
+                if not (row+1 >= len(lines) or lines[row+1][col] == " "): # down
                     id += 2
-                if not (col-1 < 0 or strs[row][col-1] == " "): # left
+                if not (col-1 < 0 or lines[row][col-1] == " "): # left
                     id += 1
-                # [up right down left] bit string
+                # [up right down left] bit lineing
                 corners = [" ", "A", "A", box[3], "A", box[0], box[2], box[8],
                            "A", box[5], box[1], box[7], box[4], box[9], box[6],
                            box[10]];
-                strs[row][col] = corners[id]
+                lines[row][col] = corners[id]
+
+    # Add indicators
+    lines[6][20] = cell_chars[0]
+    lines[0][20] = cell_chars[1]
+
+    # Add the stocks
+    lines[5][18] = str(game_state.get_stock(0))
+    lines[1][18] = str(game_state.get_stock(1))
 
     # Print the board
-    for str in strs:
-        print "".join(str)
+    for line in lines:
+        print "".join(line)
 
-    
 
-print_board(3, 8)
+
+game_state = GameState(nr_stones = 7)
+game_state.add_stone(0, 3)
+game_state.add_stone(1, 5)
+print_board(game_state)
