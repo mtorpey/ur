@@ -19,7 +19,7 @@ def print_board(game_state):
     cell_chars = {0:'O', 1:'X', 2:' ', 3:' '}
 
     def cell_char(game_state, row, col):
-        return cell_chars[game_state.contents(row, col)]
+        return cell_chars[game_state.get_space(row, col)]
         
     
     def is_on_board(row, col):
