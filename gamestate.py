@@ -107,7 +107,31 @@ class GameState:
     def get_current_player(self):
         return self.current_player
 
+    # Commands that can be sent to the game state
     def roll_dice(self):
         assert not self.has_rolled
         self.__roll()
         return self.last_roll
+
+    def send_move(self, path_pos):
+        if not self.has_rolled:
+            print "Error, roll first!"
+            return
+        if not (path_pos == None or type(path_pos) is int):
+            print "Error, invalid type!"
+            return
+        elif path_pos == None:
+            if self.get_last_roll() != 0:
+                print "Error, you have to move!"
+                return;
+            print "No move"
+        elif path_pos < 0 or path_pos > self.path_length:
+            print "Error, path_pos out of range!"
+            return
+        elif path_pos == 0:
+            print "Bear on"
+        else:
+            print "Move stone in position " + str(path_pos)
+
+        # Change player
+        current_player = 1 - current_player

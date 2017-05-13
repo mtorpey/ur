@@ -118,3 +118,14 @@ for i in range(6):
 for i in range(5):
     game_state.move(1, 2 + i*3, 3)
     print_board(game_state)
+
+print "Error, invalid type!"
+game_state.send_move("hello")
+print "No move"
+game_state.send_move(None)
+print "Error, path_pos out of range!"
+game_state.send_move(20)
+print "Bear on"
+game_state.send_move(0)
+print "Move stone in position 3"
+game_state.send_move(3)
