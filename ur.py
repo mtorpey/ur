@@ -1,6 +1,8 @@
 import sys
 
-from gamestate import GameState
+from gamestate import *
+
+stone_symbols = ['O', 'X']
 
 def print_board(game_state):
 
@@ -18,7 +20,7 @@ def print_board(game_state):
         u'\u253C'  # + 10
     ]
 
-    cell_chars = {0:'O', 1:'X', 2:' ', 3:' '}
+    cell_chars = {0:stone_symbols[0], 1:stone_symbols[1], 2:' ', 3:' '}
 
     def cell_char(game_state, row, col):
         return cell_chars[game_state.get_space(row, col)]
@@ -104,23 +106,23 @@ def print_board(game_state):
     for line in lines:
         print "".join(line)
 
-    # Print a blank line
-    print ""
-
-game_state = GameState(nr_stones = 7)
+game_state = GameState(nr_stones = 2)
 print_board(game_state)
 
 while not game_state.is_game_finished():
-    print "P" + str(game_state.get_current_player()) + " rolls a " + \
-        str(game_state.get_current_roll()) + ".  Enter a move for P" + \
-        str(game_state.get_current_player()) + ":"
-    valid_input = False
-    while not valid_input:
+    print stone_symbols[game_state.get_current_player()] + " rolls a " + \
+        str(game_state.get_current_roll()) + ":"
+    if game_state.get_current_roll() == 0:
+        print "(no move)"
+        game_state.send_move(None)
+    else:
         try:
             x = int(sys.stdin.readline())
+            game_state.send_move(x)
         except ValueError:
-            print "Not a number.  Try again:"
-        else:
-            valid_input = True
-    game_state.send_move(x)
+            print "Not a valid number."
+        except IllegalMoveError:
+            print "Illegal move."
     print_board(game_state)
+
+print stone_symbols[game_state.get_winner()] + " WINS!"

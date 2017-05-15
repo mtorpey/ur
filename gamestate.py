@@ -1,5 +1,8 @@
 from random import randint
 
+class IllegalMoveError(Exception):
+    pass
+
 class GameState:
     def __init__(self, nr_stones = 7):
         # Simple path
@@ -64,7 +67,6 @@ class GameState:
         self.__last_roll = 0
         for i in range(self.__nr_dice):
             self.__last_roll += randint(0, 1)
-        print "Roll: " + str(self.__last_roll)
         self.__has_rolled = True
 
     def __other_path(self, player_no, path_pos):
@@ -134,7 +136,6 @@ class GameState:
     def get_winner(self):
         for player_no in [0, 1]:
             if not (self.get_stones(player_no) or self.get_stock(player_no)):
-                print "Winner! P" + str(player_no)
                 return player_no
         return None
 
@@ -151,17 +152,14 @@ class GameState:
 
     def send_move(self, path_pos):
         if not (path_pos == None or type(path_pos) is int):
-            print "Error, invalid type!"
-            return
+            raise TypeError
         elif path_pos == None:
             # TODO: replace by "if current_moves == []"
             if self.get_current_roll() != 0:
-                print "Error, you have to move!"
-                return;
-            print "No move"
+                raise IllegalMoveError
+            # Do nothing
         elif path_pos < 0 or path_pos > self.__path_length:
-            print "Error, path_pos out of range!"
-            return
+            raise ValueError
         else:
             if self.is_legal_move(path_pos,
                                   self.get_current_player(),
@@ -170,7 +168,7 @@ class GameState:
                           self.get_current_player(),
                           self.get_current_roll())
             else:
-                print "Error, illegal move"
+                raise IllegalMoveError
 
         # Change player
         self.__current_player = 1 - self.__current_player
