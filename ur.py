@@ -109,8 +109,10 @@ def print_board(game_state):
     lines[1][22] = str(game_state.get_home(1))
 
     # Print the board
+    print ""
     for line in lines:
         print "".join(line)
+    print ""
 
 game_state = GameState()
 nr_players = None
