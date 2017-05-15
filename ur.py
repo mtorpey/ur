@@ -1,3 +1,5 @@
+import sys
+
 from gamestate import GameState
 
 def print_board(game_state):
@@ -106,17 +108,19 @@ def print_board(game_state):
     print ""
 
 game_state = GameState(nr_stones = 7)
-
 print_board(game_state)
 
-print "Error, invalid type!"
-game_state.send_move("hello")
-print "No move"
-game_state.send_move(None)
-print "Error, path_pos out of range!"
-game_state.send_move(20)
-print "Bear on"
-game_state.send_move(0)
-print_board(game_state)
-print "Move stone in position 3"
-game_state.send_move(3)
+while not game_state.is_game_finished():
+    print "P" + str(game_state.get_current_player()) + " rolls a " + \
+        str(game_state.get_current_roll()) + ".  Enter a move for P" + \
+        str(game_state.get_current_player()) + ":"
+    valid_input = False
+    while not valid_input:
+        try:
+            x = int(sys.stdin.readline())
+        except ValueError:
+            print "Not a number.  Try again:"
+        else:
+            valid_input = True
+    game_state.send_move(x)
+    print_board(game_state)

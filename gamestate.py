@@ -46,7 +46,11 @@ class GameState:
         row, col = self.path_coords(player_no, path_pos)
         self.spaces[row][col] = 2
 
-    def is_legal_move(self, player_no, path_from, roll):
+    def is_legal_move(self, path_from, player_no = None, roll = None):
+        if player_no == None:
+            player_no = self.get_current_player()
+        if roll == None:
+            roll = self.get_current_roll()
         assert path_from >= 0 and path_from <= self.path_length
 
         if path_from != 0 and \
@@ -63,8 +67,12 @@ class GameState:
             return False
         return True
 
-    def move(self, player_no, path_from, roll):
-        assert self.is_legal_move(player_no, path_from, roll)
+    def move(self, path_from, player_no = None, roll = None):
+        if player_no == None:
+            player_no = self.get_current_player()
+        if roll == None:
+            roll = self.get_current_roll()
+        assert self.is_legal_move(path_from, player_no, roll)
         if path_from == 0:
             self.stock[player_no] -= 1
         else:
@@ -75,7 +83,7 @@ class GameState:
         else:
             if self.get_path_space(player_no, path_to) == 1-player_no:
                 self.__remove_stone(player_no-1,
-                                    __other_path(player_no, path_to))
+                                    self.__other_path(player_no, path_to))
                 self.stock[1-player_no] += 1
             self.__add_stone(player_no, path_to)
 
@@ -88,7 +96,7 @@ class GameState:
 
     def __other_path(self, player_no, path_pos):
         row, col = self.path_coords(player_no, path_pos)
-        for i in range(path_length + 1):
+        for i in range(self.path_length + 1):
             if self.path_to_row[player_no-1][i] == row and \
                self.path_to_col[player_no-1][i] == col:
                 return i
@@ -119,6 +127,16 @@ class GameState:
             self.__roll()
         return self.last_roll
 
+    def get_winner(self):
+        for player_no in [0, 1]:
+            if not (self.get_stones(player_no) or self.get_stock(player_no)):
+                print "Winner! P" + str(player_no)
+                return player_no
+        return None
+
+    def is_game_finished(self):
+        return self.get_winner() != None
+
     # Commands that can be sent to the game state
     def send_move(self, path_pos):
         if not (path_pos == None or type(path_pos) is int):
@@ -134,11 +152,11 @@ class GameState:
             print "Error, path_pos out of range!"
             return
         else:
-            if self.is_legal_move(self.get_current_player(),
-                                  path_pos,
+            if self.is_legal_move(path_pos,
+                                  self.get_current_player(),
                                   self.get_current_roll()):
-                self.move(self.get_current_player(),
-                          path_pos,
+                self.move(path_pos,
+                          self.get_current_player(),
                           self.get_current_roll())
             else:
                 print "Error, illegal move"
