@@ -33,11 +33,6 @@ class GameState:
         assert self.get_space(row, col) < 3
         return (row, col)
 
-    def bear_on(self, player_no, roll):
-        assert self.stock[player_no] > 0
-        self.stock[player_no] -= 1
-        self.__add_stone(player_no, roll)
-
     def __add_stone(self, player_no, path_pos):
         assert path_pos <= self.path_length
         row, col = self.path_coords(player_no, path_pos)
@@ -54,9 +49,14 @@ class GameState:
     def is_legal_move(self, player_no, path_from, roll):
         assert path_from >= 0 and path_from <= self.path_length
 
-        if self.get_path_space(player_no, path_from) != player_no:
+        if path_from != 0 and \
+           self.get_path_space(player_no, path_from) != player_no:
+            return False
+        if path_from == 0 and self.get_stock(player_no) < 1:
             return False
         path_to = path_from + roll
+        if path_to == 0:
+            return False
         if path_to > self.path_length: # and we don't require an exact roll
             return True
         if self.get_path_space(player_no, path_to) == player_no:
@@ -65,7 +65,10 @@ class GameState:
 
     def move(self, player_no, path_from, roll):
         assert self.is_legal_move(player_no, path_from, roll)
-        self.__remove_stone(player_no, path_from)
+        if path_from == 0:
+            self.stock[player_no] -= 1
+        else:
+            self.__remove_stone(player_no, path_from)
         path_to = path_from + roll
         if path_to > self.path_length: # and we don't require an exact roll
             self.home[player_no] += 1
@@ -79,7 +82,9 @@ class GameState:
     def __roll(self):
         self.last_roll = 0
         for i in range(self.nr_dice):
-            x += randint(0, 1)
+            self.last_roll += randint(0, 1)
+        print "Roll: " + str(self.last_roll)
+        self.has_rolled = True
 
     def __other_path(self, player_no, path_pos):
         row, col = self.path_coords(player_no, path_pos)
@@ -92,6 +97,8 @@ class GameState:
         return self.spaces[row][col]
 
     def get_path_space(self, player_no, path_pos):
+        if path_pos == 0:
+            return None
         row, col = self.path_coords(player_no, path_pos)
         return self.get_space(row, col)
 
@@ -107,31 +114,35 @@ class GameState:
     def get_current_player(self):
         return self.current_player
 
-    # Commands that can be sent to the game state
-    def roll_dice(self):
-        assert not self.has_rolled
-        self.__roll()
+    def get_current_roll(self):
+        if not self.has_rolled:
+            self.__roll()
         return self.last_roll
 
+    # Commands that can be sent to the game state
     def send_move(self, path_pos):
-        if not self.has_rolled:
-            print "Error, roll first!"
-            return
         if not (path_pos == None or type(path_pos) is int):
             print "Error, invalid type!"
             return
         elif path_pos == None:
-            if self.get_last_roll() != 0:
+            # TODO: replace by "if current_moves == []"
+            if self.get_current_roll() != 0:
                 print "Error, you have to move!"
                 return;
             print "No move"
         elif path_pos < 0 or path_pos > self.path_length:
             print "Error, path_pos out of range!"
             return
-        elif path_pos == 0:
-            print "Bear on"
         else:
-            print "Move stone in position " + str(path_pos)
+            if self.is_legal_move(self.get_current_player(),
+                                  path_pos,
+                                  self.get_current_roll()):
+                self.move(self.get_current_player(),
+                          path_pos,
+                          self.get_current_roll())
+            else:
+                print "Error, illegal move"
 
         # Change player
-        current_player = 1 - current_player
+        self.current_player = 1 - self.current_player
+        self.has_rolled = False

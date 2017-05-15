@@ -108,16 +108,6 @@ def print_board(game_state):
 game_state = GameState(nr_stones = 7)
 
 print_board(game_state)
-game_state.bear_on(0, 3)
-game_state.bear_on(1, 2)
-
-for i in range(6):
-    game_state.move(0, 3 + i*2, 2)
-    print_board(game_state)
-
-for i in range(5):
-    game_state.move(1, 2 + i*3, 3)
-    print_board(game_state)
 
 print "Error, invalid type!"
 game_state.send_move("hello")
@@ -127,5 +117,6 @@ print "Error, path_pos out of range!"
 game_state.send_move(20)
 print "Bear on"
 game_state.send_move(0)
+print_board(game_state)
 print "Move stone in position 3"
 game_state.send_move(3)
