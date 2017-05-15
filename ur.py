@@ -1,7 +1,10 @@
 import sys
 
 from gamestate import *
+from ai import AIPlayer
+from time import sleep
 
+ai_sleep = 1.0
 stone_symbols = ['O', 'X']
 
 def print_board(game_state):
@@ -110,27 +113,55 @@ def print_board(game_state):
         print "".join(line)
 
 game_state = GameState()
-print_board(game_state)
+nr_players = None
+while not nr_players in [0, 1, 2]:
+    print "How many players? [0/1/2]:"
+    line = sys.stdin.readline().rstrip()
+    if line in ["q", "x", "quit", "exit"]:
+        sys.exit()
+    try:
+        nr_players = int(line)
+    except ValueError:
+        continue
+
+ai_players = []
+descriptions = []
+for i in [0, 1]:
+    if i < nr_players:
+        ai_players.append(None)
+        descriptions.append(stone_symbols[i] + " (human)")
+    else:
+        ai_players.append(AIPlayer())
+        descriptions.append(stone_symbols[i] + " (AI)")
 
 while not game_state.is_game_finished():
-    legal_moves = game_state.get_legal_moves()
-    print stone_symbols[game_state.get_current_player()] + " rolls a " + \
-        str(game_state.get_current_roll()) + " " + str(legal_moves) + ":"
-    try:
-        line = sys.stdin.readline().rstrip()
-        if line in ["q", "x", "quit", "exit"]:
-            sys.exit()
-        elif not legal_moves:
-            x = None
-        elif line == "":
-            x = legal_moves[0]
-        else:
-            x = int(line)
-        game_state.send_move(x)
-    except ValueError:
-        print "Not a valid number."
-    except IllegalMoveError:
-        print "Illegal move."
     print_board(game_state)
+    player_no = game_state.get_current_player()
+    legal_moves = game_state.get_legal_moves()
+    print descriptions[player_no] + " rolls a " + \
+        str(game_state.get_current_roll()) + " " + str(legal_moves) + ":"
+    sleep(ai_sleep)
+    if ai_players[player_no]:
+        # AI turn
+        x = ai_players[player_no].get_move(game_state)
+        print descriptions[player_no] + " chooses " + str(x) + "..."
+        game_state.send_move(x)
+    else:
+        try:
+            line = sys.stdin.readline().rstrip()
+            if line in ["q", "x", "quit", "exit"]:
+                sys.exit()
+            elif not legal_moves:
+                x = None
+            elif line == "":
+                x = legal_moves[0]
+            else:
+                x = int(line)
+            game_state.send_move(x)
+        except ValueError:
+            print "Not a valid number."
+        except IllegalMoveError:
+            print "Illegal move."
 
+print_board(game_state)
 print stone_symbols[game_state.get_winner()] + " WINS!"
