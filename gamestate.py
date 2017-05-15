@@ -10,6 +10,8 @@ class GameState:
         self.__path_to_row = [[None] + [2]*4 + [1]*8 + [2]*2,
                             [None] + [0]*4 + [1]*8 + [0]*2]
         self.__path_to_col = [[None, 3, 2, 1, 0, 0, 1, 2, 3, 4, 5, 6, 7, 7, 6]]*2
+        self.__rosette_rows = [0, 0, 1, 2, 2]
+        self.__rosette_cols = [0, 6, 3, 0, 6]
 
         # 0 = P0, 1 = P1, 2 = Empty, 3 = Off board
         self.__spaces = [ [2, 2, 2, 2, 3, 3, 2, 2],
@@ -26,6 +28,7 @@ class GameState:
         self.__last_roll = 0
         self.__current_player = randint(0, 1)
         self.__has_rolled = False
+        self.__landed_on_rosette = False
 
     ####################
     # Private functions
@@ -36,6 +39,8 @@ class GameState:
         assert self.__spaces[row][col] == 2
         self.__spaces[row][col] = player_no
         self.__stones[player_no].append(path_pos)
+        if self.is_rosette(row, col):
+            self.__landed_on_rosette = True
 
     def __remove_stone(self, player_no, path_pos):
         assert path_pos in self.__stones[player_no]
@@ -133,6 +138,12 @@ class GameState:
     def get_current_player(self):
         return self.__current_player
 
+    def is_rosette(self, row, col):
+        for i in range(len(self.__rosette_rows)):
+            if self.__rosette_rows[i] == row and self.__rosette_cols[i] == col:
+                return True
+        return False
+
     def get_winner(self):
         for player_no in [0, 1]:
             if not (self.get_stones(player_no) or self.get_stock(player_no)):
@@ -171,5 +182,7 @@ class GameState:
                 raise IllegalMoveError
 
         # Change player
-        self.__current_player = 1 - self.__current_player
+        if not self.__landed_on_rosette:
+            self.__current_player = 1 - self.__current_player
         self.__has_rolled = False
+        self.__landed_on_rosette = False

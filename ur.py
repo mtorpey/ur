@@ -53,7 +53,10 @@ def print_board(game_state):
         else:
             line += " "
         for col in range(width):
-            line += " " + cell_char(game_state, row, col) + " "
+            if game_state.is_rosette(row, col):
+                line += "{" + cell_char(game_state, row, col) + "}"
+            else:
+                line += " " + cell_char(game_state, row, col) + " "
             if is_on_board(row, col) or is_on_board(row, col + 1):
                 line += box[1]
             else:
