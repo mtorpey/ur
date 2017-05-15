@@ -109,23 +109,28 @@ def print_board(game_state):
     for line in lines:
         print "".join(line)
 
-game_state = GameState(nr_stones = 2)
+game_state = GameState()
 print_board(game_state)
 
 while not game_state.is_game_finished():
+    legal_moves = game_state.get_legal_moves()
     print stone_symbols[game_state.get_current_player()] + " rolls a " + \
-        str(game_state.get_current_roll()) + ":"
-    if game_state.get_current_roll() == 0:
-        print "(no move)"
-        game_state.send_move(None)
-    else:
-        try:
-            x = int(sys.stdin.readline())
-            game_state.send_move(x)
-        except ValueError:
-            print "Not a valid number."
-        except IllegalMoveError:
-            print "Illegal move."
+        str(game_state.get_current_roll()) + " " + str(legal_moves) + ":"
+    try:
+        line = sys.stdin.readline().rstrip()
+        if line in ["q", "x", "quit", "exit"]:
+            sys.exit()
+        elif not legal_moves:
+            x = None
+        elif line == "":
+            x = legal_moves[0]
+        else:
+            x = int(line)
+        game_state.send_move(x)
+    except ValueError:
+        print "Not a valid number."
+    except IllegalMoveError:
+        print "Illegal move."
     print_board(game_state)
 
 print stone_symbols[game_state.get_winner()] + " WINS!"

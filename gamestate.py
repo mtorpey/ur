@@ -108,6 +108,16 @@ class GameState:
             return False
         return True
 
+    def get_legal_moves(self, player_no = None, roll = None):
+        if player_no == None:
+            player_no = self.get_current_player()
+        if roll == None:
+            roll = self.get_current_roll()
+
+        moves = []
+        return [i for i in [0] + sorted(self.get_stones(player_no))
+                if self.is_legal_move(i, player_no, roll)]
+
     def path_coords(self, player_no, path_pos):
         assert path_pos <= self.__path_length
         row = self.__path_to_row[player_no][path_pos]
@@ -165,8 +175,7 @@ class GameState:
         if not (path_pos == None or type(path_pos) is int):
             raise TypeError
         elif path_pos == None:
-            # TODO: replace by "if current_moves == []"
-            if self.get_current_roll() != 0:
+            if self.get_legal_moves():
                 raise IllegalMoveError
             # Do nothing
         elif path_pos < 0 or path_pos > self.__path_length:
