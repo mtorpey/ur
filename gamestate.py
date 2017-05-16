@@ -6,17 +6,17 @@ class IllegalMoveError(Exception):
 class GameState:
     def __init__(self, nr_stones = 7):
         # Simple path
-        self.__path_length = 14
-        self.__path_to_row = [[None] + [2]*4 + [1]*8 + [2]*2,
-                            [None] + [0]*4 + [1]*8 + [0]*2]
-        self.__path_to_col = [[None, 3, 2, 1, 0, 0, 1, 2, 3, 4, 5, 6, 7, 7, 6]]*2
+        self.__path_length = 16
+        self.__path_to_row = [[None] + [2]*4 + [1]*7 + [0]*2 + [1] + [2]*2,
+                              [None] + [0]*4 + [1]*7 + [2]*2 + [1] + [0]*2]
+        self.__path_to_col = [[None, 3, 2, 1, 0, 0, 1, 2, 3, 4, 5, 6, 6, 7, 7, 7, 6]]*2
         self.__rosette_rows = [0, 0, 1, 2, 2]
         self.__rosette_cols = [0, 6, 3, 0, 6]
 
         # 0 = P0, 1 = P1, 2 = Empty, 3 = Off board
         self.__spaces = [ [2, 2, 2, 2, 3, 3, 2, 2],
-                        [2, 2, 2, 2, 2, 2, 2, 2],
-                        [2, 2, 2, 2, 3, 3, 2, 2] ]
+                          [2, 2, 2, 2, 2, 2, 2, 2],
+                          [2, 2, 2, 2, 3, 3, 2, 2] ]
         self.__nr_dice = 4
 
         self.__height = 3
