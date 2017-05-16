@@ -166,4 +166,4 @@ while not game_state.is_game_finished():
             print "Illegal move."
 
 print_board(game_state)
-print stone_symbols[game_state.get_winner()] + " WINS!"
+print descriptions[game_state.get_winner()] + " WINS!"
