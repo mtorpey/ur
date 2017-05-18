@@ -1,0 +1,78 @@
+import ConfigParser
+import re
+
+DEFAULT_RULESET_FILE = "rulesets/default.ruleset"
+
+class RuleSet:
+    class BadRuleSetError(Exception):
+        pass
+
+    def __init__(self, filename=None):
+        parser = ConfigParser.RawConfigParser()
+
+        # Get the defaults (should include every option)
+        parser.read(DEFAULT_RULESET_FILE)
+
+        try:
+            # Overwrite any specified options
+            if filename:
+                parser.read(filename)
+
+            # Read the options
+            self.__nr_stones = parser.getint("Rules", "nr_stones")
+            self.__nr_dice = parser.getint("Rules", "nr_dice")
+            dice_values = parser.get("Rules", "dice_values")
+            path_rows = parser.get("Rules", "path_rows")
+            path_cols = parser.get("Rules", "path_cols")
+            self.__rosette_extra_turn = parser.getboolean("Rules",
+                                                          "rosette_extra_turn")
+            self.__rosette_safe_square = parser.getboolean("Rules",
+                                                           "rosette_safe_square")
+            self.__exact_roll_bearoff = parser.getboolean("Rules",
+                                                          "exact_roll_bearoff")
+
+            # Process the options
+            self.__dice_values = comma_separated_ints(dice_values)
+            self.__path_to_row = [None] + comma_separated_ints(path_rows)
+            self.__path_to_col = [None] + comma_separated_ints(path_cols)
+
+            # Sanity-check the options
+            if len(self.__dice_values) != self.__nr_dice + 1:
+                raise BadRuleSetError
+            elif len(self.__path_to_row) != len(self.__path_to_col):
+                raise BadRuleSetError
+            
+        except ConfigParser.Error, ValueError:
+            raise BadRuleSetError
+
+    def nr_stones(self):
+        return self.__nr_stones
+
+    def nr_dice(self):
+        return self.__nr_dice
+
+    #def dice_value(self, roll):
+
+    def path_to_row(self, player_no, path_pos):
+        assert (player_no == 0 or player_no == 1)
+        row = self.__path_to_row[path_pos]
+        if player_no == 0 or row == None:
+            return row
+        else: # player_no == 1
+            return 2 - row
+
+    def path_to_col(self, player_no, path_pos):
+        # Player 1 = Player 0
+        return self.__path_to_col[path_pos]
+
+    def path_length(self):
+        return len(self.__path_to_col) - 1
+
+    #def rosette_extra_turn(self):
+    #def rosette_safe_square(self):
+    #def exact_roll_bearoff(self):
+
+
+
+def comma_separated_ints(string):
+    return [int(x) for x in filter(None, re.split("[,\s;]", string))]

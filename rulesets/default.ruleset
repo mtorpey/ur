@@ -1,0 +1,23 @@
+[Rules]
+
+# Number of stones used by each player
+nr_stones = 7
+
+# Number of dice thrown on a turn
+nr_dice = 4
+
+# Move allowed by each dice roll
+dice_values = 0,1,2,3,4
+
+# Path for player 0 (bottom).  Player 1's path is symmetric.
+path_rows = 2,2,2,2,1,1,1,1,1,1,1,0,0,1,2,2
+path_cols = 3,2,1,0,0,1,2,3,4,5,6,6,7,7,7,6
+
+# Landing on a rosette gives an extra turn
+rosette_extra_turn = True
+
+# Pieces on a rosette cannot be landed on
+rosette_safe_square = False
+
+# An exact roll is required to get home
+exact_roll_bearoff = False
