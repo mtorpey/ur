@@ -63,11 +63,13 @@ class GameState:
                                     self.__other_path(player_no, path_to))
                 self.__stock[1-player_no] += 1
             self.__add_stone(player_no, path_to)
+            # Extra turn for rosette?
+            if (self.__ruleset.rosette_extra_turn() and
+                self.is_rosette_path(player_no, path_to)):
+                self.__extra_turn = True
 
-        # Extra turns?
-        if ((self.__ruleset.rosette_extra_turn() and
-             self.is_rosette_path(player_no, path_to)) or
-            self.__ruleset.is_extra_turn_move(roll_value)):
+        # Extra turn for special roll?
+        if self.__ruleset.is_extra_turn_move(roll_value):
             self.__extra_turn = True
 
     def __roll(self):
