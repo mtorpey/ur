@@ -102,7 +102,12 @@ class GameState:
             return False
         if path_to > self.__ruleset.path_length(): # and we don't require an exact roll
             return True
-        if self.get_path_space(player_no, path_to) == player_no:
+        space_to = self.get_path_space(player_no, path_to)
+        if space_to == player_no:
+            return False
+        if (self.__ruleset.rosette_safe_square() and
+            self.is_rosette_path(player_no, path_to) and
+            space_to == 1-player_no):
             return False
         return True
 
@@ -151,6 +156,10 @@ class GameState:
             if self.__rosette_rows[i] == row and self.__rosette_cols[i] == col:
                 return True
         return False
+
+    def is_rosette_path(self, player_no, path_pos):
+        row, col = self.path_coords(player_no, path_pos)
+        return self.is_rosette(row, col)
 
     def get_winner(self):
         for player_no in [0, 1]:

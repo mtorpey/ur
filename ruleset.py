@@ -74,7 +74,9 @@ class RuleSet:
     def rosette_extra_turn(self):
         return self.__rosette_extra_turn
 
-    #def rosette_safe_square(self):
+    def rosette_safe_square(self):
+        return self.__rosette_safe_square
+
     #def exact_roll_bearoff(self):
 
 
