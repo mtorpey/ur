@@ -7,7 +7,7 @@ nr_stones = 7
 nr_dice = 4
 
 # Move allowed by each dice roll
-dice_values = 0,1,2,3,4
+roll_values = 0,1,2,3,4
 
 # Path for player 0 (bottom).  Player 1's path is symmetric.
 path_rows = 2,2,2,2,1,1,1,1,1,1,1,0,0,1,2,2

@@ -46,17 +46,17 @@ class GameState:
         row, col = self.path_coords(player_no, path_pos)
         self.__spaces[row][col] = 2
 
-    def __move(self, path_from, player_no = None, roll = None):
+    def __move(self, path_from, player_no = None, roll_value = None):
         if player_no == None:
             player_no = self.get_current_player()
-        if roll == None:
-            roll = self.get_current_roll()
-        assert self.is_legal_move(path_from, player_no, roll)
+        if roll_value == None:
+            roll_value = self.get_current_roll_value()
+        assert self.is_legal_move(path_from, player_no, roll_value)
         if path_from == 0:
             self.__stock[player_no] -= 1
         else:
             self.__remove_stone(player_no, path_from)
-        path_to = path_from + roll
+        path_to = path_from + roll_value
         if path_to > self.__ruleset.path_length(): # and we don't require an exact roll
             self.__home[player_no] += 1
         else:
@@ -82,11 +82,11 @@ class GameState:
     #########################
     # Public const functions
     #########################
-    def is_legal_move(self, path_from, player_no = None, roll = None):
+    def is_legal_move(self, path_from, player_no = None, roll_value = None):
         if player_no == None:
             player_no = self.get_current_player()
-        if roll == None:
-            roll = self.get_current_roll()
+        if roll_value == None:
+            roll_value = self.get_current_roll_value()
 
         # Has to at least be a proper square
         assert type(path_from) is int
@@ -97,7 +97,7 @@ class GameState:
             return False
         if path_from == 0 and self.get_stock(player_no) < 1:
             return False
-        path_to = path_from + roll
+        path_to = path_from + roll_value
         if path_to == 0:
             return False
         if path_to > self.__ruleset.path_length(): # and we don't require an exact roll
@@ -106,15 +106,15 @@ class GameState:
             return False
         return True
 
-    def get_legal_moves(self, player_no = None, roll = None):
+    def get_legal_moves(self, player_no = None, roll_value = None):
         if player_no == None:
             player_no = self.get_current_player()
-        if roll == None:
-            roll = self.get_current_roll()
+        if roll_value == None:
+            roll_value = self.get_current_roll_value()
 
         moves = []
         return [i for i in [0] + sorted(self.get_stones(player_no))
-                if self.is_legal_move(i, player_no, roll)]
+                if self.is_legal_move(i, player_no, roll_value)]
 
     def path_coords(self, player_no, path_pos):
         assert path_pos <= self.__ruleset.path_length()
@@ -169,6 +169,9 @@ class GameState:
             self.__roll()
         return self.__last_roll
 
+    def get_current_roll_value(self):
+        return self.__ruleset.roll_value(self.get_current_roll())
+
     def send_move(self, path_pos):
         if not (path_pos == None or type(path_pos) is int):
             raise TypeError
@@ -181,10 +184,10 @@ class GameState:
         else:
             if self.is_legal_move(path_pos,
                                   self.get_current_player(),
-                                  self.get_current_roll()):
+                                  self.get_current_roll_value()):
                 self.__move(path_pos,
-                          self.get_current_player(),
-                          self.get_current_roll())
+                            self.get_current_player(),
+                            self.get_current_roll_value())
             else:
                 raise IllegalMoveError
 

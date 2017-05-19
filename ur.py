@@ -140,11 +140,13 @@ while not game_state.is_game_finished():
     print_board(game_state)
     player_no = game_state.get_current_player()
     legal_moves = game_state.get_legal_moves()
-    print descriptions[player_no] + " rolls a " + \
-        str(game_state.get_current_roll()) + " " + str(legal_moves) + ":"
-    sleep(ai_sleep)
+    print (descriptions[player_no] + " rolls a " +
+           str(game_state.get_current_roll()) + " and must move " +
+           str(game_state.get_current_roll_value()) + " " +
+           str(legal_moves) + ":")
     if ai_players[player_no]:
         # AI turn
+        sleep(ai_sleep)
         x = ai_players[player_no].get_move(game_state)
         print descriptions[player_no] + " chooses " + str(x) + "..."
         game_state.send_move(x)

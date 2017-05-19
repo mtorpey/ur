@@ -21,7 +21,7 @@ class RuleSet:
             # Read the options
             self.__nr_stones = parser.getint("Rules", "nr_stones")
             self.__nr_dice = parser.getint("Rules", "nr_dice")
-            dice_values = parser.get("Rules", "dice_values")
+            roll_values = parser.get("Rules", "roll_values")
             path_rows = parser.get("Rules", "path_rows")
             path_cols = parser.get("Rules", "path_cols")
             self.__rosette_extra_turn = parser.getboolean("Rules",
@@ -32,12 +32,12 @@ class RuleSet:
                                                           "exact_roll_bearoff")
 
             # Process the options
-            self.__dice_values = comma_separated_ints(dice_values)
+            self.__roll_values = comma_separated_ints(roll_values)
             self.__path_to_row = [None] + comma_separated_ints(path_rows)
             self.__path_to_col = [None] + comma_separated_ints(path_cols)
 
             # Sanity-check the options
-            if len(self.__dice_values) != self.__nr_dice + 1:
+            if len(self.__roll_values) != self.__nr_dice + 1:
                 raise BadRuleSetError
             elif len(self.__path_to_row) != len(self.__path_to_col):
                 raise BadRuleSetError
@@ -51,7 +51,8 @@ class RuleSet:
     def nr_dice(self):
         return self.__nr_dice
 
-    #def dice_value(self, roll):
+    def roll_value(self, roll):
+        return self.__roll_values[roll]
 
     def path_to_row(self, player_no, path_pos):
         assert (player_no == 0 or player_no == 1)
