@@ -77,7 +77,8 @@ class RuleSet:
     def rosette_safe_square(self):
         return self.__rosette_safe_square
 
-    #def exact_roll_bearoff(self):
+    def exact_roll_bearoff(self):
+        return self.__exact_roll_bearoff
 
 
 

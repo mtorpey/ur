@@ -57,7 +57,7 @@ class GameState:
         else:
             self.__remove_stone(player_no, path_from)
         path_to = path_from + roll_value
-        if path_to > self.__ruleset.path_length(): # and we don't require an exact roll
+        if path_to > self.__ruleset.path_length(): # we assume this is legal
             self.__home[player_no] += 1
         else:
             if self.get_path_space(player_no, path_to) == 1-player_no:
@@ -100,8 +100,9 @@ class GameState:
         path_to = path_from + roll_value
         if path_to == 0:
             return False
-        if path_to > self.__ruleset.path_length(): # and we don't require an exact roll
-            return True
+        if path_to > self.__ruleset.path_length():
+            return (path_to == self.__ruleset.path_length() + 1 or
+                    not self.__ruleset.exact_roll_bearoff())
         space_to = self.get_path_space(player_no, path_to)
         if space_to == player_no:
             return False
