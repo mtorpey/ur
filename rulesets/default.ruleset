@@ -21,3 +21,6 @@ rosette_safe_square = False
 
 # An exact roll is required to get home
 exact_roll_bearoff = False
+
+# If you move a stone any of these distances, have an extra turn
+extra_turn_moves = None

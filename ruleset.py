@@ -24,6 +24,7 @@ class RuleSet:
             roll_values = parser.get("Rules", "roll_values")
             path_rows = parser.get("Rules", "path_rows")
             path_cols = parser.get("Rules", "path_cols")
+            extra_turn_moves = parser.get("Rules", "extra_turn_moves")
             self.__rosette_extra_turn = parser.getboolean("Rules",
                                                           "rosette_extra_turn")
             self.__rosette_safe_square = parser.getboolean("Rules",
@@ -35,6 +36,7 @@ class RuleSet:
             self.__roll_values = comma_separated_ints(roll_values)
             self.__path_to_row = [None] + comma_separated_ints(path_rows)
             self.__path_to_col = [None] + comma_separated_ints(path_cols)
+            self.__extra_turn_moves = comma_separated_ints(extra_turn_moves)
 
             # Sanity-check the options
             if len(self.__roll_values) != self.__nr_dice + 1:
@@ -80,7 +82,15 @@ class RuleSet:
     def exact_roll_bearoff(self):
         return self.__exact_roll_bearoff
 
+    def extra_turn_moves(self):
+        return self.__extra_turn_moves
+
+    def is_extra_turn_move(self, roll_value):
+        return roll_value in self.__extra_turn_moves
+
 
 
 def comma_separated_ints(string):
+    if string == "None":
+        return []
     return [int(x) for x in filter(None, re.split("[,\s;]", string))]

@@ -26,7 +26,7 @@ class GameState:
         self.__last_roll = 0
         self.__current_player = randint(0, 1)
         self.__has_rolled = False
-        self.__landed_on_rosette = False
+        self.__extra_turn = False
 
     ####################
     # Private functions
@@ -37,8 +37,6 @@ class GameState:
         assert self.__spaces[row][col] == 2
         self.__spaces[row][col] = player_no
         self.__stones[player_no].append(path_pos)
-        if self.is_rosette(row, col):
-            self.__landed_on_rosette = True
 
     def __remove_stone(self, player_no, path_pos):
         assert path_pos in self.__stones[player_no]
@@ -65,6 +63,12 @@ class GameState:
                                     self.__other_path(player_no, path_to))
                 self.__stock[1-player_no] += 1
             self.__add_stone(player_no, path_to)
+
+        # Extra turns?
+        if ((self.__ruleset.rosette_extra_turn() and
+             self.is_rosette_path(player_no, path_to)) or
+            self.__ruleset.is_extra_turn_move(roll_value)):
+            self.__extra_turn = True
 
     def __roll(self):
         self.__last_roll = 0
@@ -188,7 +192,7 @@ class GameState:
         elif path_pos == None:
             if self.get_legal_moves():
                 raise IllegalMoveError
-            # Do nothing
+            # Otherwise do nothing
         elif path_pos < 0 or path_pos > self.__ruleset.path_length():
             raise ValueError
         else:
@@ -202,8 +206,7 @@ class GameState:
                 raise IllegalMoveError
 
         # Change player
-        if not (self.__ruleset.rosette_extra_turn() and
-                self.__landed_on_rosette):
+        if not self.__extra_turn:
             self.__current_player = 1 - self.__current_player
         self.__has_rolled = False
-        self.__landed_on_rosette = False
+        self.__extra_turn = False
