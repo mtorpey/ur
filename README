@@ -1,3 +1,7 @@
 Just run:
 
 $ python ur.py
+
+or to specify a ruleset
+
+$ python ur.py rulesets/damian-walker.ruleset
