@@ -1,0 +1,10 @@
+[Rules]
+
+# Number of dice thrown on a turn
+nr_dice = 3
+
+# Move allowed by each dice roll
+roll_values = 4,1,2,3
+
+# An exact roll is required to get home
+exact_roll_bearoff = True
