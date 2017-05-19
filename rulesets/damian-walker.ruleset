@@ -1,17 +1,10 @@
 [Rules]
 
-# Number of stones used by each player
-nr_stones = 7
-
 # Number of dice thrown on a turn
 nr_dice = 3
 
 # Move allowed by each dice roll
 roll_values = 4,1,2,3
-
-# Path for player 0 (bottom).  Player 1's path is symmetric.
-path_rows = 2,2,2,2,1,1,1,1,1,1,1,0,0,1,2,2
-path_cols = 3,2,1,0,0,1,2,3,4,5,6,6,7,7,7,6
 
 # Landing on a rosette gives an extra turn
 rosette_extra_turn = False
