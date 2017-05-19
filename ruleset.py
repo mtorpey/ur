@@ -38,12 +38,14 @@ class RuleSet:
 
             # Sanity-check the options
             if len(self.__roll_values) != self.__nr_dice + 1:
-                raise BadRuleSetError
+                raise self.BadRuleSetError
             elif len(self.__path_to_row) != len(self.__path_to_col):
-                raise BadRuleSetError
+                raise self.BadRuleSetError
             
-        except ConfigParser.Error, ValueError:
-            raise BadRuleSetError
+        except ConfigParser.Error:
+            raise self.BadRuleSetError
+        except ValueError:
+            raise self.BadRuleSetError
 
     def nr_stones(self):
         return self.__nr_stones
