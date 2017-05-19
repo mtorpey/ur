@@ -114,7 +114,12 @@ def print_board(game_state):
         print "".join(line)
     print ""
 
-game_state = GameState()
+if len(sys.argv) > 1:
+    ruleset = sys.argv[1]
+else:
+    ruleset = None
+
+game_state = GameState(ruleset)
 nr_players = None
 while not nr_players in [0, 1, 2]:
     print "How many players? [0/1/2]:"
