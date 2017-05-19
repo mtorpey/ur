@@ -192,7 +192,8 @@ class GameState:
                 raise IllegalMoveError
 
         # Change player
-        if not self.__landed_on_rosette:
+        if not (self.__ruleset.rosette_extra_turn() and
+                self.__landed_on_rosette):
             self.__current_player = 1 - self.__current_player
         self.__has_rolled = False
         self.__landed_on_rosette = False

@@ -71,7 +71,9 @@ class RuleSet:
     def path_length(self):
         return len(self.__path_to_col) - 1
 
-    #def rosette_extra_turn(self):
+    def rosette_extra_turn(self):
+        return self.__rosette_extra_turn
+
     #def rosette_safe_square(self):
     #def exact_roll_bearoff(self):
 
