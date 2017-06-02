@@ -88,6 +88,12 @@ class GameState:
     #########################
     # Public const functions
     #########################
+    def get_width(self):
+        return __width
+
+    def get_height(self):
+        return __width
+    
     def is_legal_move(self, path_from, player_no = None, roll_value = None):
         if player_no == None:
             player_no = self.get_current_player()
