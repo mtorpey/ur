@@ -19,29 +19,29 @@ class RuleSet:
                 parser.read(filename)
 
             # Read the options
-            self.__nr_stones = parser.getint("Rules", "nr_stones")
-            self.__nr_dice = parser.getint("Rules", "nr_dice")
+            self._nr_stones = parser.getint("Rules", "nr_stones")
+            self._nr_dice = parser.getint("Rules", "nr_dice")
             roll_values = parser.get("Rules", "roll_values")
             path_rows = parser.get("Rules", "path_rows")
             path_cols = parser.get("Rules", "path_cols")
             extra_turn_moves = parser.get("Rules", "extra_turn_moves")
-            self.__rosette_extra_turn = parser.getboolean("Rules",
+            self._rosette_extra_turn = parser.getboolean("Rules",
                                                           "rosette_extra_turn")
-            self.__rosette_safe_square = parser.getboolean("Rules",
+            self._rosette_safe_square = parser.getboolean("Rules",
                                                            "rosette_safe_square")
-            self.__exact_roll_bearoff = parser.getboolean("Rules",
+            self._exact_roll_bearoff = parser.getboolean("Rules",
                                                           "exact_roll_bearoff")
 
             # Process the options
-            self.__roll_values = comma_separated_ints(roll_values)
-            self.__path_to_row = [None] + comma_separated_ints(path_rows)
-            self.__path_to_col = [None] + comma_separated_ints(path_cols)
-            self.__extra_turn_moves = comma_separated_ints(extra_turn_moves)
+            self._roll_values = comma_separated_ints(roll_values)
+            self._path_to_row = [None] + comma_separated_ints(path_rows)
+            self._path_to_col = [None] + comma_separated_ints(path_cols)
+            self._extra_turn_moves = comma_separated_ints(extra_turn_moves)
 
             # Sanity-check the options
-            if len(self.__roll_values) != self.__nr_dice + 1:
+            if len(self._roll_values) != self._nr_dice + 1:
                 raise self.BadRuleSetError
-            elif len(self.__path_to_row) != len(self.__path_to_col):
+            elif len(self._path_to_row) != len(self._path_to_col):
                 raise self.BadRuleSetError
             
         except ConfigParser.Error:
@@ -50,17 +50,17 @@ class RuleSet:
             raise self.BadRuleSetError
 
     def nr_stones(self):
-        return self.__nr_stones
+        return self._nr_stones
 
     def nr_dice(self):
-        return self.__nr_dice
+        return self._nr_dice
 
     def roll_value(self, roll):
-        return self.__roll_values[roll]
+        return self._roll_values[roll]
 
     def path_to_row(self, player_no, path_pos):
         assert (player_no == 0 or player_no == 1)
-        row = self.__path_to_row[path_pos]
+        row = self._path_to_row[path_pos]
         if player_no == 0 or row == None:
             return row
         else: # player_no == 1
@@ -68,25 +68,25 @@ class RuleSet:
 
     def path_to_col(self, player_no, path_pos):
         # Player 1 = Player 0
-        return self.__path_to_col[path_pos]
+        return self._path_to_col[path_pos]
 
     def path_length(self):
-        return len(self.__path_to_col) - 1
+        return len(self._path_to_col) - 1
 
     def rosette_extra_turn(self):
-        return self.__rosette_extra_turn
+        return self._rosette_extra_turn
 
     def rosette_safe_square(self):
-        return self.__rosette_safe_square
+        return self._rosette_safe_square
 
     def exact_roll_bearoff(self):
-        return self.__exact_roll_bearoff
+        return self._exact_roll_bearoff
 
     def extra_turn_moves(self):
-        return self.__extra_turn_moves
+        return self._extra_turn_moves
 
     def is_extra_turn_move(self, roll_value):
-        return roll_value in self.__extra_turn_moves
+        return roll_value in self._extra_turn_moves
 
 
 
