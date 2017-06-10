@@ -1,22 +1,119 @@
-import Tkinter as tk
+from Tkinter import Tk, Canvas, Frame, Button, BOTH, TOP, BOTTOM
 
-board = [ [None]*10 for _ in range(10) ]
+class UrUI(Frame):
+    def __init__(self, parent, game_state):
+        self.parent = parent
+        self._game_state = game_state
+        Frame.__init__(self, parent)
 
-counter = 0
+        self._margin = 20
+        self._side = 50
+        self._width = (self._margin * 2 +
+                       self._side * self._game_state.get_width())
+        self._height = (self._margin * 2 +
+                        self._side * self._game_state.get_height())
 
-root = tk.Tk()
+        self.row, self.col = -1, -1
 
-def on_click(i,j,event):
-    global counter
-    color = "red" if counter%2 else "black"
-    event.widget.config(bg=color)
-    board[i][j] = color
-    counter += 1
+        self.__initUI()
+        parent.geometry("%dx%d" % (self._width, self._height + 40))
 
-for i,row in enumerate(board):
-    for j,column in enumerate(row):
-        L = tk.Label(root,text='    ',bg='grey')
-        L.grid(row=i,column=j)
-        L.bind('<Button-1>',lambda e,i=i,j=j: on_click(i,j,e))
+    def __initUI(self):
+        self.parent.title("Royal Game of Ur")
+        self.pack(fill=BOTH, expand=1)
+        self.canvas = Canvas(self,
+                             width = self._width,
+                             height = self._height)
+        
+        self.canvas.pack(fill=BOTH, side=TOP)
+        hello_button = Button(self,
+                              text = "Hello world",
+                              command = self.__hello_world)
+        hello_button.pack(fill=BOTH, side=BOTTOM)
 
-root.mainloop()
+        self.__draw_board()
+        self.__draw_game()
+
+        self.canvas.bind("<Button-1>", self.__cell_clicked)
+        self.canvas.bind("<Key>", self.__key_pressed)
+
+    def __draw_board(self):
+        color = "black"
+
+        y0 = self._margin
+        y1 = self._height - self._margin
+        for x in xrange(self._margin,
+                        self._width - self._margin + 1,
+                        self._side):
+            self.canvas.create_line(x, y0, x, y1, fill=color)
+
+        x0 = self._margin
+        x1 = self._width - self._margin
+        for y in xrange(self._margin,
+                        self._height - self._margin + 1,
+                        self._side):
+            self.canvas.create_line(x0, y, x1, y, fill=color)
+
+    def __draw_game(self):
+        self.canvas.delete("pieces")
+        for row in xrange(self._game_state.get_height()):
+            for col in xrange(self._game_state.get_width()):
+                if self._game_state.get_space(row, col) != 3:
+                    x = self._margin + col * self._side + self._side/2
+                    y = self._margin + row * self._side + self._side/2
+                    color = "sea green"
+                    self.canvas.create_text(x, y, text="ON", tags="pieces",
+                                            fill=color)
+
+    def __cell_clicked(self, event):
+        if self._game_state.is_game_finished():
+            return
+        x, y = event.x, event.y
+        if (self._margin < x < self._width - self._margin and
+            self._margin < y < self._height - self._margin):
+            #self.canvas.focus_set()
+
+            row = (y - self._margin) / self._side
+            col = (x - self._margin) / self._side
+
+            if (row, col) == (self.row, self.col):
+                self.row, self.col = -1, -1
+            elif self._game_state.get_space(row, col) != 3:
+                self.row, self.col = row, col
+
+        self.__draw_cursor()
+
+    def __draw_cursor(self):
+        self.canvas.delete("cursor")
+        if (self.row, self.col) != (-1, -1):
+            x0 = self._margin + self.col * self._side + 1
+            y0 = self._margin + self.row * self._side + 1
+            x1 = self._margin + (self.col + 1) * self._side - 1
+            y1 = self._margin + (self.row + 1) * self._side - 1
+            color = "red"
+            self.canvas.create_rectangle(x0, y0, x1, y1,
+                                         outline = color,
+                                         tags = "cursor");
+
+    def __key_pressed(self, event):
+        if self._game_state.is_game_finished():
+            return
+        print("You pressed a key: ", event.char)
+
+    def __hello_world(self):
+        x0 = self._margin + self._side
+        x1 = self._width - x0
+        y0 = self._margin + self._side
+        y1 = self._height - y0
+        self.canvas.create_oval(
+            x0, y0, x1, y1,
+            tags="hello", fill="dark orange", outline="orange"
+        )
+
+        x = self._width / 2
+        y = self._height / 2
+        self.canvas.create_text(
+            x, y,
+            text="Hello world!", tags="hello",
+            fill="white", font=("Arial", self._side/2)
+        )
