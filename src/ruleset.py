@@ -2,7 +2,7 @@ import ConfigParser
 import re
 import sys
 
-from os.path import dirname
+from os.path import dirname, isfile
 
 DEFAULT_RULESET_FILE = (dirname(sys.argv[0]) +
                         "/../rulesets/default.ruleset")
@@ -19,6 +19,8 @@ class RuleSet:
 
         try:
             # Overwrite any specified options
+            if filename != None and not isfile(filename):
+                raise IOError
             if filename:
                 parser.read(filename)
 

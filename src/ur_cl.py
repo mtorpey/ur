@@ -119,7 +119,15 @@ if len(sys.argv) > 1:
 else:
     ruleset = None
 
-game_state = GameState(ruleset)
+try:
+    game_state = GameState(ruleset)
+except IOError:
+    print "File not found: " + ruleset
+    sys.exit()
+except RuleSet.BadRuleSetError:
+    print "Bad ruleset: " + ruleset
+    sys.exit()
+
 nr_players = None
 while not nr_players in [0, 1, 2]:
     print "How many players? [0/1/2]:"
