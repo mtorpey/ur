@@ -1,7 +1,11 @@
 import ConfigParser
 import re
+import sys
 
-DEFAULT_RULESET_FILE = "rulesets/default.ruleset"
+from os.path import dirname
+
+DEFAULT_RULESET_FILE = (dirname(sys.argv[0]) +
+                        "/../rulesets/default.ruleset")
 
 class RuleSet:
     class BadRuleSetError(Exception):
