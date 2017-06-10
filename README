@@ -1,7 +1,7 @@
 Just run:
 
-$ python ur.py
+$ python ur-cl.py
 
 or to specify a ruleset
 
-$ python ur.py rulesets/damian-walker.ruleset
+$ python ur-cl.py rulesets/damian-walker.ruleset
