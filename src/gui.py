@@ -13,6 +13,7 @@ class UrUI(Frame):
                        self._side * self._game_state.get_width())
         self._height = (self._margin * 2 +
                         self._side * self._game_state.get_height())
+        self._line_width = self._side / 20
 
         self._row, self._col = -1, -1
 
@@ -39,6 +40,7 @@ class UrUI(Frame):
         self.canvas.bind("<Key>", self.__key_pressed)
 
     def __draw_board(self):
+        w = self._line_width
         line = "black"
         fill = "dark khaki"
         for row in xrange(self._game_state.get_height()):
@@ -49,30 +51,32 @@ class UrUI(Frame):
                     x1 = x0 + self._side
                     y1 = y0 + self._side
                     self.canvas.create_rectangle(x0, y0, x1, y1,
+                                                 width = w,
                                                  outline = line,
                                                  fill = fill,
                                                  tags = "board")
                     if self._game_state.is_rosette(row, col):
-                        self.__draw_rosette(x0, y0, x1, y1)
+                        self.__draw_rosette(x0+w/2, y0+w/2, x1-w/2, y1-w/2)
 
     def __draw_rosette(self, x0, y0, x1, y1):
         col1 = "dark red"
         col2 = "dark blue"
         line = "black"
+        w = self._line_width / 3
         xc = (x0 + x1) / 2
         yc = (y0 + y1) / 2
-        d = self._side / (2 + sqrt(2)) # dist from corner to rosette point
+        d = (x1 - x0) / (2 + sqrt(2)) # dist from corner to rosette point
         D = d / sqrt(2)                # horizontal component of d
-        self.canvas.create_polygon(xc, yc, xc,   yc-d, x0+d, y0,   xc-D, yc-D, fill=col2, outline=line)
-        self.canvas.create_polygon(xc, yc, xc,   yc-d, x1-d, y0,   xc+D, yc-D, fill=col1, outline=line)
-        self.canvas.create_polygon(xc, yc, xc+d, yc,   x1,   y0+d, xc+D, yc-D, fill=col2, outline=line)
-        self.canvas.create_polygon(xc, yc, xc+d, yc,   x1,   y1-d, xc+D, yc+D, fill=col1, outline=line)
-        self.canvas.create_polygon(xc, yc, xc,   yc+d, x1-d, y1,   xc+D, yc+D, fill=col2, outline=line)
-        self.canvas.create_polygon(xc, yc, xc,   yc+d, x0+d, y1,   xc-D, yc+D, fill=col1, outline=line)
-        self.canvas.create_polygon(xc, yc, xc-d, yc,   x0,   y1-d, xc-D, yc+D, fill=col2, outline=line)
-        self.canvas.create_polygon(xc, yc, xc-d, yc,   x0,   y0+d, xc-D, yc-D, fill=col1, outline=line)
-        rad = self._side / 7
-        self.canvas.create_oval(xc-rad, yc-rad, xc+rad, yc+rad, fill=col1, outline=line)
+        self.canvas.create_polygon(xc, yc, xc,   yc-d, x0+d, y0,   xc-D, yc-D, width = w, fill=col2, outline=line)
+        self.canvas.create_polygon(xc, yc, xc,   yc-d, x1-d, y0,   xc+D, yc-D, width = w, fill=col1, outline=line)
+        self.canvas.create_polygon(xc, yc, xc+d, yc,   x1,   y0+d, xc+D, yc-D, width = w, fill=col2, outline=line)
+        self.canvas.create_polygon(xc, yc, xc+d, yc,   x1,   y1-d, xc+D, yc+D, width = w, fill=col1, outline=line)
+        self.canvas.create_polygon(xc, yc, xc,   yc+d, x1-d, y1,   xc+D, yc+D, width = w, fill=col2, outline=line)
+        self.canvas.create_polygon(xc, yc, xc,   yc+d, x0+d, y1,   xc-D, yc+D, width = w, fill=col1, outline=line)
+        self.canvas.create_polygon(xc, yc, xc-d, yc,   x0,   y1-d, xc-D, yc+D, width = w, fill=col2, outline=line)
+        self.canvas.create_polygon(xc, yc, xc-d, yc,   x0,   y0+d, xc-D, yc-D, width = w, fill=col1, outline=line)
+        rad = (x1 - x0) / 7
+        self.canvas.create_oval(xc-rad, yc-rad, xc+rad, yc+rad, width = w, fill=col1, outline=line)
 
     def __draw_game(self):
         self.canvas.delete("stones")
@@ -110,8 +114,9 @@ class UrUI(Frame):
             y0 = self._margin + self._row * self._side + 1
             x1 = self._margin + (self._col + 1) * self._side - 1
             y1 = self._margin + (self._row + 1) * self._side - 1
-            color = "red"
+            color = "green"
             self.canvas.create_rectangle(x0, y0, x1, y1,
+                                         width = self._line_width,
                                          outline = color,
                                          tags = "cursor")
 
