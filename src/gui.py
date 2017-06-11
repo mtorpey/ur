@@ -2,7 +2,7 @@ from Tkinter import Tk, Canvas, Frame, Button, BOTH, TOP, BOTTOM
 
 class UrUI(Frame):
     def __init__(self, parent, game_state):
-        self.parent = parent
+        self._parent = parent
         self._game_state = game_state
         Frame.__init__(self, parent)
 
@@ -13,13 +13,13 @@ class UrUI(Frame):
         self._height = (self._margin * 2 +
                         self._side * self._game_state.get_height())
 
-        self.row, self.col = -1, -1
+        self._row, self._col = -1, -1
 
         self.__initUI()
         parent.geometry("%dx%d" % (self._width, self._height + 40))
 
     def __initUI(self):
-        self.parent.title("Royal Game of Ur")
+        self._parent.title("Royal Game of Ur")
         self.pack(fill=BOTH, expand=1)
         self.canvas = Canvas(self,
                              width = self._width,
@@ -76,20 +76,20 @@ class UrUI(Frame):
             row = (y - self._margin) / self._side
             col = (x - self._margin) / self._side
 
-            if (row, col) == (self.row, self.col):
-                self.row, self.col = -1, -1
+            if (row, col) == (self._row, self._col):
+                self._row, self._col = -1, -1
             elif self._game_state.get_space(row, col) != 3:
-                self.row, self.col = row, col
+                self._row, self._col = row, col
 
         self.__draw_cursor()
 
     def __draw_cursor(self):
         self.canvas.delete("cursor")
-        if (self.row, self.col) != (-1, -1):
-            x0 = self._margin + self.col * self._side + 1
-            y0 = self._margin + self.row * self._side + 1
-            x1 = self._margin + (self.col + 1) * self._side - 1
-            y1 = self._margin + (self.row + 1) * self._side - 1
+        if (self._row, self._col) != (-1, -1):
+            x0 = self._margin + self._col * self._side + 1
+            y0 = self._margin + self._row * self._side + 1
+            x1 = self._margin + (self._col + 1) * self._side - 1
+            y1 = self._margin + (self._row + 1) * self._side - 1
             color = "red"
             self.canvas.create_rectangle(x0, y0, x1, y1,
                                          outline = color,
