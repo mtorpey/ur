@@ -81,12 +81,27 @@ class UrUI(Frame):
 
     def __draw_stone(self, row, col, player_no):
         color = ["black", "white"][player_no]
+        dot_color = ["white", "black"][player_no]
         stone_width = self._side / 2
+        dot_width = stone_width / 6
+        w = self._line_width / 3
         x0 = self._margin + self._side * col + (self._side - stone_width) / 2
         y0 = self._margin + self._side * row + (self._side - stone_width) / 2
         x1 = x0 + stone_width
         y1 = y0 + stone_width
-        self.canvas.create_oval(x0, y0, x1, y1, fill=color, outline="")
+        self.canvas.create_oval(x0, y0, x1, y1, width=w, fill=color,
+                                outline="black", tags="stones")
+        u = stone_width / 5
+        xc, yc = (x0+x1)/2, (y0+y1)/2
+        for dx in [-u, +u]:
+            for dy in [-u, +u]:
+                x, y = xc + dx - dot_width/2, yc + dy - dot_width/2
+                print x, y
+                self.canvas.create_oval(x, y, x + dot_width, y + dot_width,
+                                        fill=dot_color, tags="stones")
+        x, y = xc - dot_width/2, yc - dot_width/2
+        self.canvas.create_oval(x, y, x + dot_width, y + dot_width,
+                                        fill=dot_color, tags="stones")
 
     def __draw_game(self):
         self.canvas.delete("stones")
