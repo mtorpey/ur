@@ -1,3 +1,4 @@
+from math import sqrt
 from Tkinter import Tk, Canvas, Frame, Button, BOTH, TOP, BOTTOM
 
 class UrUI(Frame):
@@ -6,8 +7,8 @@ class UrUI(Frame):
         self._game_state = game_state
         Frame.__init__(self, parent)
 
-        self._margin = 20
-        self._side = 50
+        self._margin = 60
+        self._side = 150
         self._width = (self._margin * 2 +
                        self._side * self._game_state.get_width())
         self._height = (self._margin * 2 +
@@ -24,7 +25,7 @@ class UrUI(Frame):
         self.canvas = Canvas(self,
                              width = self._width,
                              height = self._height)
-        
+
         self.canvas.pack(fill=BOTH, side=TOP)
         hello_button = Button(self,
                               text = "Hello world",
@@ -38,8 +39,8 @@ class UrUI(Frame):
         self.canvas.bind("<Key>", self.__key_pressed)
 
     def __draw_board(self):
-        color = "black"
-
+        line = "black"
+        fill = "dark khaki"
         for row in xrange(self._game_state.get_height()):
             for col in xrange(self._game_state.get_width()):
                 if self._game_state.is_on_board(row, col):
@@ -48,18 +49,40 @@ class UrUI(Frame):
                     x1 = x0 + self._side
                     y1 = y0 + self._side
                     self.canvas.create_rectangle(x0, y0, x1, y1,
-                                                 outline = color,
+                                                 outline = line,
+                                                 fill = fill,
                                                  tags = "board")
+                    if self._game_state.is_rosette(row, col):
+                        self.__draw_rosette(x0, y0, x1, y1)
+
+    def __draw_rosette(self, x0, y0, x1, y1):
+        col1 = "dark red"
+        col2 = "dark blue"
+        line = "black"
+        xc = (x0 + x1) / 2
+        yc = (y0 + y1) / 2
+        d = self._side / (2 + sqrt(2)) # dist from corner to rosette point
+        D = d / sqrt(2)                # horizontal component of d
+        self.canvas.create_polygon(xc, yc, xc,   yc-d, x0+d, y0,   xc-D, yc-D, fill=col2, outline=line)
+        self.canvas.create_polygon(xc, yc, xc,   yc-d, x1-d, y0,   xc+D, yc-D, fill=col1, outline=line)
+        self.canvas.create_polygon(xc, yc, xc+d, yc,   x1,   y0+d, xc+D, yc-D, fill=col2, outline=line)
+        self.canvas.create_polygon(xc, yc, xc+d, yc,   x1,   y1-d, xc+D, yc+D, fill=col1, outline=line)
+        self.canvas.create_polygon(xc, yc, xc,   yc+d, x1-d, y1,   xc+D, yc+D, fill=col2, outline=line)
+        self.canvas.create_polygon(xc, yc, xc,   yc+d, x0+d, y1,   xc-D, yc+D, fill=col1, outline=line)
+        self.canvas.create_polygon(xc, yc, xc-d, yc,   x0,   y1-d, xc-D, yc+D, fill=col2, outline=line)
+        self.canvas.create_polygon(xc, yc, xc-d, yc,   x0,   y0+d, xc-D, yc-D, fill=col1, outline=line)
+        rad = self._side / 7
+        self.canvas.create_oval(xc-rad, yc-rad, xc+rad, yc+rad, fill=col1, outline=line)
 
     def __draw_game(self):
-        self.canvas.delete("pieces")
+        self.canvas.delete("stones")
         for row in xrange(self._game_state.get_height()):
             for col in xrange(self._game_state.get_width()):
                 if self._game_state.is_on_board(row, col):
                     x = self._margin + col * self._side + self._side/2
                     y = self._margin + row * self._side + self._side/2
                     color = "sea green"
-                    self.canvas.create_text(x, y, text="ON", tags="pieces",
+                    self.canvas.create_text(x, y, text="", tags="stones",
                                             fill=color)
 
     def __cell_clicked(self, event):
