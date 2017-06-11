@@ -143,6 +143,9 @@ class GameState:
         assert self.get_space(row, col) < 3
         return (row, col)
 
+    def is_on_board(self, row, col):
+        return self._spaces[row][col] != 3
+
     def get_space(self, row, col):
         return self._spaces[row][col]
 

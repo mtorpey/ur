@@ -40,25 +40,22 @@ class UrUI(Frame):
     def __draw_board(self):
         color = "black"
 
-        y0 = self._margin
-        y1 = self._height - self._margin
-        for x in xrange(self._margin,
-                        self._width - self._margin + 1,
-                        self._side):
-            self.canvas.create_line(x, y0, x, y1, fill=color)
-
-        x0 = self._margin
-        x1 = self._width - self._margin
-        for y in xrange(self._margin,
-                        self._height - self._margin + 1,
-                        self._side):
-            self.canvas.create_line(x0, y, x1, y, fill=color)
+        for row in xrange(self._game_state.get_height()):
+            for col in xrange(self._game_state.get_width()):
+                if self._game_state.is_on_board(row, col):
+                    x0 = self._margin + self._side * col
+                    y0 = self._margin + self._side * row
+                    x1 = x0 + self._side
+                    y1 = y0 + self._side
+                    self.canvas.create_rectangle(x0, y0, x1, y1,
+                                                 outline = color,
+                                                 tags = "board")
 
     def __draw_game(self):
         self.canvas.delete("pieces")
         for row in xrange(self._game_state.get_height()):
             for col in xrange(self._game_state.get_width()):
-                if self._game_state.get_space(row, col) != 3:
+                if self._game_state.is_on_board(row, col):
                     x = self._margin + col * self._side + self._side/2
                     y = self._margin + row * self._side + self._side/2
                     color = "sea green"
@@ -78,7 +75,7 @@ class UrUI(Frame):
 
             if (row, col) == (self._row, self._col):
                 self._row, self._col = -1, -1
-            elif self._game_state.get_space(row, col) != 3:
+            elif self._game_state.is_on_board(row, col):
                 self._row, self._col = row, col
 
         self.__draw_cursor()
@@ -93,7 +90,7 @@ class UrUI(Frame):
             color = "red"
             self.canvas.create_rectangle(x0, y0, x1, y1,
                                          outline = color,
-                                         tags = "cursor");
+                                         tags = "cursor")
 
     def __key_pressed(self, event):
         if self._game_state.is_game_finished():
