@@ -28,6 +28,7 @@ class UrUI(Frame):
                              height = self._height)
 
         self.canvas.pack(fill=BOTH, side=TOP)
+
         hello_button = Button(self,
                               text = "Hello world",
                               command = self.__hello_world)
@@ -65,7 +66,7 @@ class UrUI(Frame):
         w = self._line_width / 3
         xc = (x0 + x1) / 2
         yc = (y0 + y1) / 2
-        d = (x1 - x0) / (2 + sqrt(2)) # dist from corner to rosette point
+        d = (x1 - x0) / (2 + sqrt(2))  # dist from corner to rosette point
         D = d / sqrt(2)                # horizontal component of d
         self.canvas.create_polygon(xc, yc, xc,   yc-d, x0+d, y0,   xc-D, yc-D, width = w, fill=col2, outline=line)
         self.canvas.create_polygon(xc, yc, xc,   yc-d, x1-d, y0,   xc+D, yc-D, width = w, fill=col1, outline=line)
@@ -78,6 +79,15 @@ class UrUI(Frame):
         rad = (x1 - x0) / 7
         self.canvas.create_oval(xc-rad, yc-rad, xc+rad, yc+rad, width = w, fill=col1, outline=line)
 
+    def __draw_stone(self, row, col, player_no):
+        color = ["black", "white"][player_no]
+        stone_width = self._side / 2
+        x0 = self._margin + self._side * col + (self._side - stone_width) / 2
+        y0 = self._margin + self._side * row + (self._side - stone_width) / 2
+        x1 = x0 + stone_width
+        y1 = y0 + stone_width
+        self.canvas.create_oval(x0, y0, x1, y1, fill=color, outline="")
+
     def __draw_game(self):
         self.canvas.delete("stones")
         for row in xrange(self._game_state.get_height()):
@@ -88,6 +98,8 @@ class UrUI(Frame):
                     color = "sea green"
                     self.canvas.create_text(x, y, text="", tags="stones",
                                             fill=color)
+                    if (row, col) == (2, 2):
+                        self.__draw_stone(row, col, 1)
 
     def __cell_clicked(self, event):
         if self._game_state.is_game_finished():
