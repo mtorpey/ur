@@ -143,6 +143,15 @@ class GameState:
         assert self.get_space(row, col) < 3
         return (row, col)
 
+    def get_path_pos(self, player_no, row, col):
+        assert player_no == 0 or player_no == 1
+        assert row >= 0 and row < self._height
+        assert col >= 0 and col < self._width
+        for pos in xrange(1, self._ruleset.path_length()+1):
+            if (row, col) == self.path_coords(player_no, pos):
+                return pos
+        return None
+
     def is_on_board(self, row, col):
         return self._spaces[row][col] != 3
 
