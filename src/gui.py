@@ -29,10 +29,10 @@ class UrUI(Frame):
 
         self.canvas.pack(fill=BOTH, side=TOP)
 
-        hello_button = Button(self,
-                              text = "Hello world",
-                              command = self.__hello_world)
-        hello_button.pack(fill=BOTH, side=BOTTOM)
+        roll_button = Button(self,
+                             text = "Roll",
+                             command = self.__roll)
+        roll_button.pack(fill=BOTH, side=BOTTOM)
 
         self.__draw_board()
         self.__draw_game()
@@ -107,13 +107,9 @@ class UrUI(Frame):
         for row in xrange(self._game_state.get_height()):
             for col in xrange(self._game_state.get_width()):
                 if self._game_state.is_on_board(row, col):
-                    x = self._margin + col * self._side + self._side/2
-                    y = self._margin + row * self._side + self._side/2
-                    color = "sea green"
-                    self.canvas.create_text(x, y, text="", tags="stones",
-                                            fill=color)
-                    if (row, col) == (2, 2):
-                        self.__draw_stone(row, col, 1)
+                    space = self._game_state.get_space(row, col)
+                    if space == 0 or space == 1:
+                        self.__draw_stone(row, col, space)
 
     def __cell_clicked(self, event):
         if self._game_state.is_game_finished():
@@ -125,6 +121,15 @@ class UrUI(Frame):
 
             row = (y - self._margin) / self._side
             col = (x - self._margin) / self._side
+
+            player_no = self._game_state.get_current_player()
+            pos = self._game_state.get_path_pos(player_no, row, col)
+
+            # TODO: this is rough
+            if ((self._row, self._col) == (-1, -1) and
+                pos == self._game_state.get_current_roll()):
+                self._game_state.send_move(0)
+                self.__draw_game()
 
             if (row, col) == (self._row, self._col):
                 self._row, self._col = -1, -1
@@ -151,20 +156,10 @@ class UrUI(Frame):
             return
         print("You pressed a key: ", event.char)
 
-    def __hello_world(self):
-        x0 = self._margin + self._side
-        x1 = self._width - x0
-        y0 = self._margin + self._side
-        y1 = self._height - y0
-        self.canvas.create_oval(
-            x0, y0, x1, y1,
-            tags="hello", fill="dark orange", outline="orange"
-        )
-
+    def __roll(self):
+        self.canvas.delete("roll")
         x = self._width / 2
-        y = self._height / 2
-        self.canvas.create_text(
-            x, y,
-            text="Hello world!", tags="hello",
-            fill="white", font=("Arial", self._side/2)
-        )
+        y = self._height - self._margin / 2
+        text = "Roll: " + str(self._game_state.get_current_roll())
+        self.canvas.create_text(x, y, text=text, tags="roll", fill="black",
+                                font=("Arial", self._margin/2))
