@@ -96,7 +96,6 @@ class UrUI(Frame):
         for dx in [-u, +u]:
             for dy in [-u, +u]:
                 x, y = xc + dx - dot_width/2, yc + dy - dot_width/2
-                print x, y
                 self.canvas.create_oval(x, y, x + dot_width, y + dot_width,
                                         fill=dot_color, tags="stones")
         x, y = xc - dot_width/2, yc - dot_width/2
