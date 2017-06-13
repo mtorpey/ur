@@ -16,6 +16,7 @@ class UrUI(Frame):
         self._line_width = self._side / 20
 
         self._row, self._col = -1, -1
+        self._stock_row, self._stock_col = [2, 0], [4, 4]
 
         self.__initUI()
         parent.geometry("%dx%d" % (self._width, self._height + 40))
@@ -79,18 +80,18 @@ class UrUI(Frame):
         rad = (x1 - x0) / 7
         self.canvas.create_oval(xc-rad, yc-rad, xc+rad, yc+rad, width = w, fill=col1, outline=line)
 
-    def __draw_stone(self, row, col, player_no):
+    def __draw_stone(self, row, col, player_no, y_offset=0):
         color = ["black", "white"][player_no]
         dot_color = ["white", "black"][player_no]
         stone_width = self._side / 2
         dot_width = stone_width / 6
         w = self._line_width / 3
         x0 = self._margin + self._side * col + (self._side - stone_width) / 2
-        y0 = self._margin + self._side * row + (self._side - stone_width) / 2
+        y0 = self._margin + self._side * row + (self._side - stone_width) / 2 + y_offset
         x1 = x0 + stone_width
         y1 = y0 + stone_width
         self.canvas.create_oval(x0, y0, x1, y1, width=w, fill=color,
-                                outline="black", tags="stones")
+                                outline=dot_color, tags="stones")
         u = stone_width / 5
         xc, yc = (x0+x1)/2, (y0+y1)/2
         for dx in [-u, +u]:
@@ -104,12 +105,22 @@ class UrUI(Frame):
 
     def __draw_game(self):
         self.canvas.delete("stones")
+
+        # Stones on the board
         for row in xrange(self._game_state.get_height()):
             for col in xrange(self._game_state.get_width()):
                 if self._game_state.is_on_board(row, col):
                     space = self._game_state.get_space(row, col)
                     if space == 0 or space == 1:
                         self.__draw_stone(row, col, space)
+
+        # Stock stones
+        for player in [0, 1]:
+            nr_stones = self._game_state.get_stock(player)
+            for i in xrange(nr_stones):
+                self.__draw_stone(self._stock_row[player],
+                                  self._stock_col[player],
+                                  player, - self._side * (i-nr_stones/2.0) / 16)
 
     def __cell_clicked(self, event):
         if self._game_state.is_game_finished():
@@ -130,8 +141,7 @@ class UrUI(Frame):
                     self._game_state.get_space(row, col) == 2):
                     assert(self._game_state.is_legal_move(0))
                     self.__make_move(0)
-                elif (self._game_state.get_space(row, col) ==
-                      self._game_state.get_current_player()):
+                elif (pos != None and self._game_state.is_legal_move(pos)):
                     self._row, self._col = row, col
             elif (row, col) == (self._row, self._col):
                 self._row, self._col = -1, -1
@@ -172,6 +182,7 @@ class UrUI(Frame):
         self.canvas.delete("roll")
         x = self._width / 2
         y = self._height - self._margin / 2
-        text = "Roll: " + str(self._game_state.get_current_roll())
+        text = ("Player " + str(self._game_state.get_current_player()) +
+                " rolls a " + str(self._game_state.get_current_roll()))
         self.canvas.create_text(x, y, text=text, tags="roll", fill="black",
                                 font=("Arial", self._margin/2))
