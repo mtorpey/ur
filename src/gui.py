@@ -125,18 +125,30 @@ class UrUI(Frame):
             player_no = self._game_state.get_current_player()
             pos = self._game_state.get_path_pos(player_no, row, col)
 
-            # TODO: this is rough
-            if ((self._row, self._col) == (-1, -1) and
-                pos == self._game_state.get_current_roll()):
-                self._game_state.send_move(0)
-                self.__draw_game()
-
-            if (row, col) == (self._row, self._col):
+            if ((self._row, self._col) == (-1, -1)):
+                if (pos == self._game_state.get_current_roll() and
+                    self._game_state.get_space(row, col) == 2):
+                    assert(self._game_state.is_legal_move(0))
+                    self.__make_move(0)
+                elif (self._game_state.get_space(row, col) ==
+                      self._game_state.get_current_player()):
+                    self._row, self._col = row, col
+            elif (row, col) == (self._row, self._col):
                 self._row, self._col = -1, -1
-            elif self._game_state.is_on_board(row, col):
-                self._row, self._col = row, col
+            else:
+                from_pos = self._game_state.get_path_pos(
+                    self._game_state.get_current_player(), self._row, self._col)
+                assert from_pos != None
+                if pos == from_pos + self._game_state.get_current_roll():
+                    self.__make_move(from_pos)
 
         self.__draw_cursor()
+
+    def __make_move(self, path_pos):
+        self._game_state.send_move(path_pos)
+        self._row, self._col = -1, -1
+        self.canvas.delete("roll")
+        self.__draw_game()
 
     def __draw_cursor(self):
         self.canvas.delete("cursor")
