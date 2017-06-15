@@ -8,7 +8,7 @@ class UrUI(Frame):
         Frame.__init__(self, parent)
 
         self._side = 150
-        self._margin = self._side / 3
+        self._margin = self._side / 4
         self._width = (self._margin * 2 +
                        self._side * self._game_state.get_width())
         self._height = (self._margin * 2 +
@@ -45,6 +45,7 @@ class UrUI(Frame):
         self.canvas.bind("<Key>", self.__key_pressed)
 
     def __draw_board(self):
+        self.canvas.delete("board")
         w = self._line_width
         line = "black"
         fill = "dark khaki"
@@ -72,16 +73,16 @@ class UrUI(Frame):
         yc = (y0 + y1) / 2
         d = (x1 - x0) / (2 + sqrt(2))  # dist from corner to rosette point
         D = d / sqrt(2)                # horizontal component of d
-        self.canvas.create_polygon(xc, yc, xc,   yc-d, x0+d, y0,   xc-D, yc-D, width = w, fill=col2, outline=line)
-        self.canvas.create_polygon(xc, yc, xc,   yc-d, x1-d, y0,   xc+D, yc-D, width = w, fill=col1, outline=line)
-        self.canvas.create_polygon(xc, yc, xc+d, yc,   x1,   y0+d, xc+D, yc-D, width = w, fill=col2, outline=line)
-        self.canvas.create_polygon(xc, yc, xc+d, yc,   x1,   y1-d, xc+D, yc+D, width = w, fill=col1, outline=line)
-        self.canvas.create_polygon(xc, yc, xc,   yc+d, x1-d, y1,   xc+D, yc+D, width = w, fill=col2, outline=line)
-        self.canvas.create_polygon(xc, yc, xc,   yc+d, x0+d, y1,   xc-D, yc+D, width = w, fill=col1, outline=line)
-        self.canvas.create_polygon(xc, yc, xc-d, yc,   x0,   y1-d, xc-D, yc+D, width = w, fill=col2, outline=line)
-        self.canvas.create_polygon(xc, yc, xc-d, yc,   x0,   y0+d, xc-D, yc-D, width = w, fill=col1, outline=line)
+        self.canvas.create_polygon(xc, yc, xc,   yc-d, x0+d, y0,   xc-D, yc-D, width = w, fill=col2, outline=line, tags="board")
+        self.canvas.create_polygon(xc, yc, xc,   yc-d, x1-d, y0,   xc+D, yc-D, width = w, fill=col1, outline=line, tags="board")
+        self.canvas.create_polygon(xc, yc, xc+d, yc,   x1,   y0+d, xc+D, yc-D, width = w, fill=col2, outline=line, tags="board")
+        self.canvas.create_polygon(xc, yc, xc+d, yc,   x1,   y1-d, xc+D, yc+D, width = w, fill=col1, outline=line, tags="board")
+        self.canvas.create_polygon(xc, yc, xc,   yc+d, x1-d, y1,   xc+D, yc+D, width = w, fill=col2, outline=line, tags="board")
+        self.canvas.create_polygon(xc, yc, xc,   yc+d, x0+d, y1,   xc-D, yc+D, width = w, fill=col1, outline=line, tags="board")
+        self.canvas.create_polygon(xc, yc, xc-d, yc,   x0,   y1-d, xc-D, yc+D, width = w, fill=col2, outline=line, tags="board")
+        self.canvas.create_polygon(xc, yc, xc-d, yc,   x0,   y0+d, xc-D, yc-D, width = w, fill=col1, outline=line, tags="board")
         rad = (x1 - x0) / 7
-        self.canvas.create_oval(xc-rad, yc-rad, xc+rad, yc+rad, width = w, fill=col1, outline=line)
+        self.canvas.create_oval(xc-rad, yc-rad, xc+rad, yc+rad, width = w, fill=col1, outline=line, tags="board")
 
     def __draw_stone(self, row, col, player_no, y_offset=0):
         color = ["black", "white"][player_no]
@@ -137,7 +138,7 @@ class UrUI(Frame):
             col = (x - self._margin) / self._side
 
             player_no = self._game_state.get_current_player()
-            roll = self._game_state.get_current_roll()
+            roll = self._game_state.get_current_roll_value()
             pos = self._game_state.get_path_pos(player_no, row, col)
 
             if ((self._row, self._col) == (-1, -1)):
@@ -190,7 +191,18 @@ class UrUI(Frame):
 
     def __window_resized(self, event):
         print("Window resized: " + str(event.width) + "x" + str(event.height))
-
+        print("_side = " + str(self._side))
+        self._side = int(round(event.width / 17.0 * 2))
+        # TODO: don't duplicate the code below
+        self._margin = self._side / 4
+        self._width = (self._margin * 2 +
+                       self._side * self._game_state.get_width())
+        self._height = (self._margin * 2 +
+                        self._side * self._game_state.get_height())
+        self._line_width = self._side / 20
+        self.__draw_board()
+        self.__draw_game()
+        
     def __roll(self):
         self.canvas.delete("roll")
         if self._game_state.is_game_finished():
@@ -201,8 +213,8 @@ class UrUI(Frame):
         x = self._width / 2
         y = self._height - self._margin / 2
         text = ("Player " + str(self._game_state.get_current_player()) +
-                " rolls a " + str(self._game_state.get_current_roll()))
+                " must move " + str(self._game_state.get_current_roll_value()))
         self.canvas.create_text(x, y, text=text, tags="roll", fill="black",
                                 font=("Arial", self._margin/2))
-        if self._game_state.get_current_roll() == 0:
-            self._game_state.send_move(0)
+        if self._game_state.get_current_roll_value() == 0:
+            self._game_state.send_move(None)
