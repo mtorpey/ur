@@ -7,8 +7,8 @@ class UrUI(Frame):
         self._game_state = game_state
         Frame.__init__(self, parent)
 
-        self._margin = 60
         self._side = 150
+        self._margin = self._side / 3
         self._width = (self._margin * 2 +
                        self._side * self._game_state.get_width())
         self._height = (self._margin * 2 +
