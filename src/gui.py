@@ -26,7 +26,8 @@ class UrUI(Frame):
         self.pack(fill=BOTH, expand=1)
         self.canvas = Canvas(self,
                              width = self._width,
-                             height = self._height)
+                             height = self._height,
+                             highlightthickness = 0)
 
         self.canvas.pack(fill=BOTH, side=TOP)
 
@@ -128,28 +129,35 @@ class UrUI(Frame):
         x, y = event.x, event.y
         if (self._margin < x < self._width - self._margin and
             self._margin < y < self._height - self._margin):
-            #self.canvas.focus_set()
+            self.canvas.focus_set()
 
             row = (y - self._margin) / self._side
             col = (x - self._margin) / self._side
 
             player_no = self._game_state.get_current_player()
+            roll = self._game_state.get_current_roll()
             pos = self._game_state.get_path_pos(player_no, row, col)
 
             if ((self._row, self._col) == (-1, -1)):
-                if (pos == self._game_state.get_current_roll() and
-                    self._game_state.get_space(row, col) == 2):
-                    assert(self._game_state.is_legal_move(0))
-                    self.__make_move(0)
-                elif (pos != None and self._game_state.is_legal_move(pos)):
+                # Select this space
+                if ((pos != None and self._game_state.is_legal_move(pos)) or
+                    ((row, col) == (self._stock_row[player_no],
+                                    self._stock_col[player_no]) and
+                     self._game_state.is_legal_move(0))):
                     self._row, self._col = row, col
             elif (row, col) == (self._row, self._col):
+                # Deselect this space
                 self._row, self._col = -1, -1
+            elif (pos == roll and
+                  (self._row, self._col) == (self._stock_row[player_no],
+                                             self._stock_col[player_no])):
+                assert(self._game_state.is_legal_move(0))
+                self.__make_move(0)
             else:
-                from_pos = self._game_state.get_path_pos(
-                    self._game_state.get_current_player(), self._row, self._col)
-                assert from_pos != None
-                if pos == from_pos + self._game_state.get_current_roll():
+                # Move to this space
+                from_pos = self._game_state.get_path_pos(player_no,
+                                                         self._row, self._col)
+                if from_pos != None and pos == from_pos + roll:
                     self.__make_move(from_pos)
 
         self.__draw_cursor()
@@ -180,9 +188,16 @@ class UrUI(Frame):
 
     def __roll(self):
         self.canvas.delete("roll")
+        if self._game_state.is_game_finished():
+            text = ("Game over!  Player " +
+                    str(self._game_state.get_winner()), " wins!");
+            self.canvas.create_text(x, y, text=text, tags="roll", fill="black",
+                                    font=("Arial", self._margin/2))
         x = self._width / 2
         y = self._height - self._margin / 2
         text = ("Player " + str(self._game_state.get_current_player()) +
                 " rolls a " + str(self._game_state.get_current_roll()))
         self.canvas.create_text(x, y, text=text, tags="roll", fill="black",
                                 font=("Arial", self._margin/2))
+        if self._game_state.get_current_roll() == 0:
+            self._game_state.send_move(0)
