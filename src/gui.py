@@ -39,6 +39,8 @@ class UrUI(Frame):
         self.__draw_board()
         self.__draw_game()
 
+        self.canvas.bind("<Configure>", self.__window_resized)
+
         self.canvas.bind("<Button-1>", self.__cell_clicked)
         self.canvas.bind("<Key>", self.__key_pressed)
 
@@ -185,6 +187,9 @@ class UrUI(Frame):
         if self._game_state.is_game_finished():
             return
         print("You pressed a key: ", event.char)
+
+    def __window_resized(self, event):
+        print("Window resized: " + str(event.width) + "x" + str(event.height))
 
     def __roll(self):
         self.canvas.delete("roll")
