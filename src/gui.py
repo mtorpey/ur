@@ -186,10 +186,11 @@ class UrUI(Frame):
     def __make_move(self, path_pos):
         self._game_state.send_move(path_pos)
         self._row, self._col = -1, -1
-        self.canvas.delete("roll")
         self._has_rolled = False
         self.__draw_game()
+        self.__print("")
         if self._ai_players[self._game_state.get_current_player()]:
+            self.__print("...")
             self.after(self._delay, self.__roll)
 
     def __ai_play(self):
@@ -214,11 +215,12 @@ class UrUI(Frame):
     def __key_pressed(self, event):
         if self._game_state.is_game_finished():
             return
-        print("You pressed a key: ", event.char)
+        if event.char in [" ", "r", "R"]:
+            self.__roll()
 
     def __window_resized(self, event):
-        print("Window resized: " + str(event.width) + "x" + str(event.height))
-        print("_side = " + str(self._side))
+        #print("Window resized: " + str(event.width) + "x" + str(event.height))
+        #print("_side = " + str(self._side))
         self._side = int(round(event.width / 17.0 * 2))
         # TODO: don't duplicate the code below
         self._margin = self._side / 4
@@ -234,21 +236,23 @@ class UrUI(Frame):
         if self._has_rolled:
             return
         self._has_rolled = True
-        self.canvas.delete("roll")
         if self._game_state.is_game_finished():
-            text = ("Game over!  Player " +
-                    str(self._game_state.get_winner()), " wins!");
-            self.canvas.create_text(x, y, text=text, tags="roll", fill="black",
-                                    font=("Arial", self._margin/2))
-        x = self._width / 2
-        y = self._height - self._margin / 2
+            winner = self._player_descriptions[self._game_state.get_winner()]
+            self.__print("Game over! " + winner + " wins!")
+
         player = self._game_state.get_current_player()
         val = self._game_state.get_current_roll_value()
         text = self._player_descriptions[player] + " must move " + str(val)
-        self.canvas.create_text(x, y, text=text, tags="roll", fill="black",
-                                font=("Arial", self._margin/2))
+        self.__print(text)
 
         if self._ai_players[player]:
             self.after(self._delay, self.__ai_play)
         elif val == 0:
             self.after(self._delay, self.__make_move, None)
+
+    def __print(self, string):
+        self.canvas.delete("roll")
+        x = self._width / 2
+        y = self._height - self._margin / 2
+        self.canvas.create_text(x, y, text=string, tags="roll", fill="black",
+                                font=("Arial", self._margin / 2))
