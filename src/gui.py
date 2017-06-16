@@ -247,7 +247,7 @@ class UrUI(Frame):
 
         if self._ai_players[player]:
             self.after(self._delay, self.__ai_play)
-        elif val == 0:
+        elif val == 0 or not self._game_state.get_legal_moves():
             self.after(self._delay, self.__make_move, None)
 
     def __print(self, string):
