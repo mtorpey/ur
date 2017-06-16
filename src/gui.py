@@ -38,6 +38,11 @@ class UrUI(Frame):
                 self._ai_players.append(AIPlayer())
                 self._player_descriptions.append(colors[i] + " (AI)")
 
+        # Start
+        if self._ai_players[self._game_state.get_current_player()]:
+            self.__print("...")
+            self.after(self._delay, self.__roll)
+
     def __initUI(self):
         self._parent.title("Royal Game of Ur")
         self.pack(fill=BOTH, expand=1)
@@ -50,7 +55,7 @@ class UrUI(Frame):
 
         roll_button = Button(self,
                              text = "Roll",
-                             command = self.__roll)
+                             command = self.__roll_button_clicked)
         roll_button.pack(fill=BOTH, side=BOTTOM)
 
         self.__draw_board()
@@ -216,7 +221,7 @@ class UrUI(Frame):
         if self._game_state.is_game_finished():
             return
         if event.char in [" ", "r", "R"]:
-            self.__roll()
+            self.__roll_button_clicked()
 
     def __window_resized(self, event):
         #print("Window resized: " + str(event.width) + "x" + str(event.height))
@@ -232,9 +237,13 @@ class UrUI(Frame):
         self.__draw_board()
         self.__draw_game()
 
-    def __roll(self):
-        if self._has_rolled:
+    def __roll_button_clicked(self):
+        player = self._game_state.get_current_player()
+        if self._has_rolled or self._ai_players[player]:
             return
+        self.__roll()
+
+    def __roll(self):
         self._has_rolled = True
         if self._game_state.is_game_finished():
             winner = self._player_descriptions[self._game_state.get_winner()]
