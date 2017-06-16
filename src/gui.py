@@ -1,4 +1,5 @@
 from math import sqrt
+from ai import AIPlayer
 from Tkinter import Tk, Canvas, Frame, Button, BOTH, TOP, BOTTOM
 
 class UrUI(Frame):
@@ -20,6 +21,22 @@ class UrUI(Frame):
 
         self.__initUI()
         parent.geometry("%dx%d" % (self._width, self._height + 40))
+
+        self._delay = 1000
+        self._has_rolled = False
+
+        # Setup AI players
+        nr_players = 1
+        colors = ["Black", "White"]
+        self._ai_players = []
+        self._player_descriptions = []
+        for i in [0, 1]:
+            if i < nr_players:
+                self._ai_players.append(None)
+                self._player_descriptions.append(colors[i] + " (human)")
+            else:
+                self._ai_players.append(AIPlayer())
+                self._player_descriptions.append(colors[i] + " (AI)")
 
     def __initUI(self):
         self._parent.title("Royal Game of Ur")
@@ -146,7 +163,8 @@ class UrUI(Frame):
                 if ((pos != None and self._game_state.is_legal_move(pos)) or
                     ((row, col) == (self._stock_row[player_no],
                                     self._stock_col[player_no]) and
-                     self._game_state.is_legal_move(0))):
+                     self._game_state.is_legal_move(0)) and
+                    not self._ai_players[player_no]):
                     self._row, self._col = row, col
             elif (row, col) == (self._row, self._col):
                 # Deselect this space
@@ -169,7 +187,16 @@ class UrUI(Frame):
         self._game_state.send_move(path_pos)
         self._row, self._col = -1, -1
         self.canvas.delete("roll")
+        self._has_rolled = False
         self.__draw_game()
+        if self._ai_players[self._game_state.get_current_player()]:
+            self.after(self._delay, self.__roll)
+
+    def __ai_play(self):
+        player = self._game_state.get_current_player()
+        assert self._ai_players[player]
+        x = self._ai_players[player].get_move(self._game_state)
+        self.__make_move(x)
 
     def __draw_cursor(self):
         self.canvas.delete("cursor")
@@ -202,8 +229,11 @@ class UrUI(Frame):
         self._line_width = self._side / 20
         self.__draw_board()
         self.__draw_game()
-        
+
     def __roll(self):
+        if self._has_rolled:
+            return
+        self._has_rolled = True
         self.canvas.delete("roll")
         if self._game_state.is_game_finished():
             text = ("Game over!  Player " +
@@ -212,9 +242,13 @@ class UrUI(Frame):
                                     font=("Arial", self._margin/2))
         x = self._width / 2
         y = self._height - self._margin / 2
-        text = ("Player " + str(self._game_state.get_current_player()) +
-                " must move " + str(self._game_state.get_current_roll_value()))
+        player = self._game_state.get_current_player()
+        val = self._game_state.get_current_roll_value()
+        text = self._player_descriptions[player] + " must move " + str(val)
         self.canvas.create_text(x, y, text=text, tags="roll", fill="black",
                                 font=("Arial", self._margin/2))
-        if self._game_state.get_current_roll_value() == 0:
-            self._game_state.send_move(None)
+
+        if self._ai_players[player]:
+            self.after(self._delay, self.__ai_play)
+        elif val == 0:
+            self.after(self._delay, self.__make_move, None)
