@@ -41,7 +41,7 @@ class UrUI(Frame):
 
         # Start
         if self._ai_players[self._game_state.get_current_player()]:
-            self.__print("...")
+            self.__print(". . .")
             self.after(self._delay, self.__roll)
 
     def __initUI(self):
@@ -204,7 +204,7 @@ class UrUI(Frame):
         self.__draw_game()
         self.__print("")
         if self._ai_players[self._game_state.get_current_player()]:
-            self.__print("...")
+            self.__print(". . .")
             self.after(self._delay, self.__roll)
 
     def __ai_play(self):
