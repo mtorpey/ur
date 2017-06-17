@@ -8,6 +8,8 @@ class UrUI(Frame):
         self._game_state = game_state
         Frame.__init__(self, parent)
 
+        self._has_rolled = False
+
         self._side = 150
         self._margin = self._side / 4
         self._width = (self._margin * 2 +
@@ -24,7 +26,6 @@ class UrUI(Frame):
         parent.geometry("%dx%d" % (self._width, self._height + 40))
 
         self._delay = 1000
-        self._has_rolled = False
 
         # Setup AI players
         nr_players = 1
@@ -197,7 +198,7 @@ class UrUI(Frame):
                 if from_pos != None and pos == from_pos + roll:
                     self.__make_move(from_pos)
 
-        self.__draw_cursor()
+        self.__draw_highlights()
 
     def __make_move(self, path_pos):
         self._game_state.send_move(path_pos)
@@ -208,6 +209,7 @@ class UrUI(Frame):
         if self._ai_players[self._game_state.get_current_player()]:
             self.__print(". . .")
             self.after(self._delay, self.__roll)
+        self.__draw_highlights()
 
     def __ai_play(self):
         player = self._game_state.get_current_player()
@@ -215,18 +217,40 @@ class UrUI(Frame):
         x = self._ai_players[player].get_move(self._game_state)
         self.__make_move(x)
 
-    def __draw_cursor(self):
-        self.canvas.delete("cursor")
-        if (self._row, self._col) != (-1, -1):
-            x0 = self._margin + self._col * self._side + 1
-            y0 = self._margin + self._row * self._side + 1
-            x1 = self._margin + (self._col + 1) * self._side - 1
-            y1 = self._margin + (self._row + 1) * self._side - 1
-            color = "green"
-            self.canvas.create_rectangle(x0, y0, x1, y1,
-                                         width = self._line_width,
-                                         outline = color,
-                                         tags = "cursor")
+    def __draw_highlights(self):
+        self.canvas.delete("highlights")
+        player_no = self._game_state.get_current_player()
+        if self._ai_players[player_no] or not self._has_rolled:
+            return
+        if (self._row, self._col) == (-1, -1):
+            for pos in self._game_state.get_legal_moves():
+                if pos == 0:
+                    (row, col) = (self._stock_row[player_no],
+                                  self._stock_col[player_no])
+                else:
+                    row, col = self._game_state.path_coords(player_no, pos)
+                self.__highlight_box(row, col, "dark green")
+        else:
+            self.__highlight_box(self._row, self._col, "red")
+            pos = self._game_state.get_path_pos(player_no, self._row, self._col)
+            if pos == None:
+                pos = 0
+            target_pos = pos + self._game_state.get_current_roll_value()
+            if target_pos <= self._game_state.get_path_length():
+                row, col = self._game_state.path_coords(player_no, target_pos)
+            else:
+                row, col = self._goal_row[player_no], self._goal_col[player_no]
+            self.__highlight_box(row, col, "dark green")
+
+    def __highlight_box(self, row, col, color):
+        x0 = self._margin + col * self._side + 1
+        y0 = self._margin + row * self._side + 1
+        x1 = self._margin + (col + 1) * self._side - 1
+        y1 = self._margin + (row + 1) * self._side - 1
+        self.canvas.create_rectangle(x0, y0, x1, y1,
+                                     width = self._line_width,
+                                     outline = color,
+                                     tags = "highlights")
 
     def __key_pressed(self, event):
         if self._game_state.is_game_finished():
@@ -269,6 +293,8 @@ class UrUI(Frame):
             self.after(self._delay, self.__ai_play)
         elif val == 0 or not self._game_state.get_legal_moves():
             self.after(self._delay, self.__make_move, None)
+
+        self.__draw_highlights()
 
     def __print(self, string):
         self.canvas.delete("roll")
