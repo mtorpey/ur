@@ -18,6 +18,7 @@ class UrUI(Frame):
 
         self._row, self._col = -1, -1
         self._stock_row, self._stock_col = [2, 0], [4, 4]
+        self._goal_row, self._goal_col = [2, 0], [5, 5]
 
         self.__initUI()
         parent.geometry("%dx%d" % (self._width, self._height + 40))
@@ -179,6 +180,14 @@ class UrUI(Frame):
                                              self._stock_col[player_no])):
                 assert(self._game_state.is_legal_move(0))
                 self.__make_move(0)
+            elif (row, col) == (self._goal_row[player_no],
+                                self._goal_col[player_no]):
+                assert(pos == None)
+                from_pos = self._game_state.get_path_pos(player_no,
+                                                         self._row, self._col)
+                assert(self._game_state.is_legal_move(from_pos))
+                if from_pos + roll > self._game_state.get_path_length():
+                    self.__make_move(from_pos)
             else:
                 # Move to this space
                 from_pos = self._game_state.get_path_pos(player_no,
