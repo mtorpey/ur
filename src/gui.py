@@ -150,7 +150,9 @@ class UrUI(Frame):
                                   player, - self._side * (i-nr_stones/2.0) / 16)
 
     def __cell_clicked(self, event):
-        if self._game_state.is_game_finished():
+        if (self._game_state.is_game_finished() or
+            self._ai_players[self._game_state.get_current_player()] or
+            not self._has_rolled):
             return
         x, y = event.x, event.y
         if (self._margin < x < self._width - self._margin and
