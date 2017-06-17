@@ -164,6 +164,9 @@ class GameState:
         row, col = self.path_coords(player_no, path_pos)
         return self.get_space(row, col)
 
+    def get_path_length(self):
+        return self._ruleset.path_length()
+
     def get_stock(self, player_no):
         return self._stock[player_no]
 
