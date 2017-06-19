@@ -273,8 +273,9 @@ class UrUI(Frame):
         self.__draw_game()
 
     def __roll_button_clicked(self):
-        player = self._game_state.get_current_player()
-        if self._has_rolled or self._ai_players[player]:
+        if (self._game_state.is_game_finished() or
+            self._ai_players[self._game_state.get_current_player()] or
+            self._has_rolled):
             return
         self.__roll()
 
