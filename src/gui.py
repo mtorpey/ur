@@ -167,31 +167,31 @@ class UrUI(Frame):
             roll = self._game_state.get_current_roll_value()
             pos = self._game_state.get_path_pos(player_no, row, col)
 
-            if ((self._row, self._col) == (-1, -1)):
-                # Select this space
-                if ((pos != None and self._game_state.is_legal_move(pos)) or
-                    ((row, col) == (self._stock_row[player_no],
-                                    self._stock_col[player_no]) and
-                     self._game_state.is_legal_move(0)) and
-                    not self._ai_players[player_no]):
-                    self._row, self._col = row, col
-            elif (row, col) == (self._row, self._col):
+            if (row, col) == (self._row, self._col):
                 # Deselect this space
                 self._row, self._col = -1, -1
-            elif (pos == roll and
-                  (self._row, self._col) == (self._stock_row[player_no],
-                                             self._stock_col[player_no])):
-                assert(self._game_state.is_legal_move(0))
-                self.__make_move(0)
+            elif ((pos != None and self._game_state.is_legal_move(pos)) or
+                  ((row, col) == (self._stock_row[player_no],
+                                  self._stock_col[player_no]) and
+                   self._game_state.is_legal_move(0))):
+                # Select this space
+                self._row, self._col = row, col
+            elif (self._row, self._col) == (self._stock_row[player_no],
+                                            self._stock_col[player_no]):
+                if pos == roll:
+                    assert(self._game_state.is_legal_move(0))
+                    self.__make_move(0)
             elif (row, col) == (self._goal_row[player_no],
                                 self._goal_col[player_no]):
                 assert(pos == None)
-                from_pos = self._game_state.get_path_pos(player_no,
-                                                         self._row, self._col)
-                assert(self._game_state.is_legal_move(from_pos))
-                if from_pos + roll > self._game_state.get_path_length():
-                    self.__make_move(from_pos)
-            else:
+                if (self._row, self._col) != (-1, -1):
+                    from_pos = self._game_state.get_path_pos(player_no,
+                                                             self._row,
+                                                             self._col)
+                    assert(self._game_state.is_legal_move(from_pos))
+                    if from_pos + roll > self._game_state.get_path_length():
+                        self.__make_move(from_pos)
+            elif (self._row, self._col) != (-1, -1):
                 # Move to this space
                 from_pos = self._game_state.get_path_pos(player_no,
                                                          self._row, self._col)
