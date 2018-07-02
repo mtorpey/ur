@@ -1,6 +1,8 @@
-from math import sqrt
+from math import sqrt, pi, sin, cos
 from ai import AIPlayer
 from Tkinter import Tk, Canvas, Frame, Button, BOTH, TOP, BOTTOM
+from shapely.geometry import Polygon
+from random import uniform
 
 class UrUI(Frame):
     def __init__(self, parent, game_state):
@@ -108,6 +110,41 @@ class UrUI(Frame):
         rad = (x1 - x0) / 7
         self.canvas.create_oval(xc-rad, yc-rad, xc+rad, yc+rad, width = w, fill=col1, outline=line, tags="board")
 
+    def __draw_dice(self, bx0, by0, bx1, by1, die_values):
+        face = "dark red"
+        tip = "blue"
+        line = "black"
+        side = self._side / 4
+        w = self._line_width / 3
+
+        polygons = []
+        try_limit = 1000
+        tries = 0
+        for value in die_values:
+            x0 = uniform(bx0, bx1)
+            y0 = uniform(by0, by1)
+            while True:
+                tries += 1
+                if tries > try_limit:
+                    self.canvas.delete("dice")
+                    self.__draw_dice(bx0, by0, bx1, by1, die_values)
+                    return
+                angle1 = uniform(0, 2*pi)
+                angle2 = angle1 + pi/3
+                x1 = x0 + cos(angle1) * side
+                y1 = y0 + sin(angle1) * side
+                x2 = x0 + cos(angle2) * side
+                y2 = y0 + sin(angle2) * side
+                if (bx0 < x1 < bx1 and
+                    bx0 < x2 < bx1 and
+                    by0 < y1 < by1 and
+                    by0 < y2 < by1):
+                    poly = Polygon([(x0,y0), (x1,y1), (x2,y2)])
+                    if all(not p.intersects(poly) for p in polygons):
+                        polygons.append(poly)
+                        break
+            self.canvas.create_polygon(x0, y0, x1, y1, x2, y2, width = w, fill=face, outline=line, tags="dice")
+
     def __draw_stone(self, row, col, player_no, y_offset=0):
         color = ["black", "white"][player_no]
         dot_color = ["white", "black"][player_no]
@@ -206,6 +243,7 @@ class UrUI(Frame):
         self._has_rolled = False
         self.__draw_game()
         self.__print("")
+        self.canvas.delete("dice")
         if self._ai_players[self._game_state.get_current_player()]:
             self.__print(". . .")
             self.after(self._delay, self.__roll)
@@ -288,6 +326,14 @@ class UrUI(Frame):
 
         player = self._game_state.get_current_player()
         val = self._game_state.get_current_roll_value()
+        dice = self._game_state.get_die_values()
+
+        self.__draw_dice(self._margin + self._side * 5,
+                         self._margin + self._side * (1-player) * 2,
+                         self._margin + self._side * 6,
+                         self._margin + self._side * (1-player) * 2 + self._side,
+                         dice)
+
         text = self._player_descriptions[player] + " must move " + str(val)
         self.__print(text)
 
