@@ -32,7 +32,7 @@ class RuleSet:
             path_cols = parser.get("Rules", "path_cols")
             extra_turn_moves = parser.get("Rules", "extra_turn_moves")
             self._rosette_extra_turn = parser.getboolean("Rules",
-                                                          "rosette_extra_turn")
+                                                         "rosette_extra_turn")
             self._rosette_safe_square = parser.getboolean("Rules",
                                                            "rosette_safe_square")
             self._exact_roll_bearoff = parser.getboolean("Rules",
