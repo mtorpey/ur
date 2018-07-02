@@ -284,6 +284,7 @@ class UrUI(Frame):
         if self._game_state.is_game_finished():
             winner = self._player_descriptions[self._game_state.get_winner()]
             self.__print("Game over! " + winner + " wins!")
+            return
 
         player = self._game_state.get_current_player()
         val = self._game_state.get_current_roll_value()
