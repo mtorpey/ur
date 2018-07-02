@@ -24,6 +24,7 @@ class GameState:
         self._stones = [[], []]
 
         self._last_roll = 0
+        self._die_values = [False] * self._ruleset.nr_dice()
         self._current_player = randint(0, 1)
         self._has_rolled = False
         self._extra_turn = False
@@ -75,7 +76,9 @@ class GameState:
     def __roll(self):
         self._last_roll = 0
         for i in range(self._ruleset.nr_dice()):
-            self._last_roll += randint(0, 1)
+            x = randint(0, 1)
+            self._last_roll += x
+            self._die_values[i] = x
         self._has_rolled = True
 
     def __other_path(self, player_no, path_pos):
@@ -208,6 +211,9 @@ class GameState:
 
     def get_current_roll_value(self):
         return self._ruleset.roll_value(self.get_current_roll())
+
+    def get_die_values(self):
+        return self._die_values
 
     def send_move(self, path_pos):
         if not (path_pos == None or type(path_pos) is int):
