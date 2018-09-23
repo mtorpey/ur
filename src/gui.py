@@ -1,7 +1,6 @@
 from math import sqrt, pi, sin, cos
 from ai import AIPlayer
 from Tkinter import Tk, Canvas, Frame, Button, BOTH, TOP, BOTTOM
-from shapely.geometry import Polygon
 from random import uniform
 
 class UrUI(Frame):
@@ -114,36 +113,96 @@ class UrUI(Frame):
         face = "dark red"
         tip = "blue"
         line = "black"
-        side = self._side / 4
-        w = self._line_width / 3
+        side = self._side / 3
+        w = self._line_width / 2
 
-        polygons = []
-        try_limit = 1000
-        tries = 0
-        for value in die_values:
-            x0 = uniform(bx0, bx1)
-            y0 = uniform(by0, by1)
-            while True:
-                tries += 1
-                if tries > try_limit:
-                    self.canvas.delete("dice")
-                    self.__draw_dice(bx0, by0, bx1, by1, die_values)
-                    return
-                angle1 = uniform(0, 2*pi)
-                angle2 = angle1 + pi/3
-                x1 = x0 + cos(angle1) * side
-                y1 = y0 + sin(angle1) * side
-                x2 = x0 + cos(angle2) * side
-                y2 = y0 + sin(angle2) * side
-                if (bx0 < x1 < bx1 and
-                    bx0 < x2 < bx1 and
-                    by0 < y1 < by1 and
-                    by0 < y2 < by1):
-                    poly = Polygon([(x0,y0), (x1,y1), (x2,y2)])
-                    if all(not p.intersects(poly) for p in polygons):
-                        polygons.append(poly)
-                        break
-            self.canvas.create_polygon(x0, y0, x1, y1, x2, y2, width = w, fill=face, outline=line, tags="dice")
+        adjustment_limit = 1000
+
+        # Initial placements
+        x0 = []
+        x1 = []
+        x2 = []
+        y0 = []
+        y1 = []
+        y2 = []
+        for i in range(len(die_values)):
+            value = die_values[i]
+            x0.append(uniform(bx0, bx1))
+            y0.append(uniform(by0, by1))
+            angle1 = uniform(0, 2*pi)
+            angle2 = angle1 + pi/3
+            x1.append(x0[i] + cos(angle1) * side)
+            y1.append(y0[i] + sin(angle1) * side)
+            x2.append(x0[i] + cos(angle2) * side)
+            y2.append(y0[i] + sin(angle2) * side)
+
+        # Adjustments
+        moved = True
+        nr_adjustments = -1
+        while moved and nr_adjustments < adjustment_limit:
+            nr_adjustments += 1
+            moved = False
+            for i in range(len(die_values)):
+                diff = uniform(side/10, side)
+                for x,y in (x0,y0), (x1,y1), (x2,y2):
+                    if x[i] < bx0:
+                        x0[i] += diff
+                        x1[i] += diff
+                        x2[i] += diff
+                        moved = True
+                    elif x[i] > bx1:
+                        x0[i] -= diff
+                        x1[i] -= diff
+                        x2[i] -= diff
+                        moved = True
+                    if y[i] < by0:
+                        y0[i] += diff
+                        y1[i] += diff
+                        y2[i] += diff
+                        moved = True
+                    elif y[i] > by1:
+                        y0[i] -= diff
+                        y1[i] -= diff
+                        y2[i] -= diff
+                        moved = True
+                for j in range(len(die_values)):
+                    if j == i:
+                        continue
+                    for (xa,ya,xb,yb) in [(x0[i],y0[i],x1[i],y1[i]),
+                                          (x1[i],y1[i],x2[i],y2[i]),
+                                          (x2[i],y2[i],x0[i],y0[i])]:
+                        for (xc,yc,xd,yd) in [(x0[j],y0[j],x1[j],y1[j]),
+                                              (x1[j],y1[j],x2[j],y2[j]),
+                                              (x2[j],y2[j],x0[j],y0[j])]:
+                            # does (a,b) intersect (c,d)?
+                            grad_ab = (yb-ya)/(xb-xa)
+                            grad_cd = (yd-yc)/(xd-xc)
+                            if grad_ab == grad_cd:
+                                continue
+                            const_ab = ya - grad_ab*xa
+                            const_cd = yc - grad_cd*xc
+                            int_x = (const_cd - const_ab) / (grad_ab - grad_cd)
+                            if (min(xa,xb) < int_x < max(xa,xb)
+                                and min(xc,xd) < int_x < max(xc,xd)):
+                                diff = uniform(-side, side)
+                                x0[i] += diff
+                                x1[i] += diff
+                                x2[i] += diff
+                                diff = uniform(-side, side)
+                                y0[i] += diff
+                                y1[i] += diff
+                                y2[i] += diff
+                                moved = True
+        print nr_adjustments
+        # Draw
+        for i in range(len(die_values)):
+            self.canvas.create_polygon(x0[i], y0[i],
+                                       x1[i], y1[i],
+                                       x2[i], y2[i],
+                                       width = w,
+                                       fill=face,
+                                       outline=line,
+                                       tags="dice")
 
     def __draw_stone(self, row, col, player_no, y_offset=0):
         color = ["black", "white"][player_no]
