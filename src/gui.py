@@ -110,8 +110,8 @@ class UrUI(Frame):
         self.canvas.create_oval(xc-rad, yc-rad, xc+rad, yc+rad, width = w, fill=col1, outline=line, tags="board")
 
     def __draw_dice(self, bx0, by0, bx1, by1, die_values):
-        face = "dark red"
-        tip = "blue"
+        face = "#444"
+        tip = "white"
         line = "black"
         side = self._side / 3
         w = self._line_width / 2
@@ -196,13 +196,36 @@ class UrUI(Frame):
         print nr_adjustments
         # Draw
         for i in range(len(die_values)):
+            xm = (x0[i] + x1[i] + x2[i]) / 3
+            ym = (y0[i] + y1[i] + y2[i]) / 3
             self.canvas.create_polygon(x0[i], y0[i],
                                        x1[i], y1[i],
                                        x2[i], y2[i],
+                                       x0[i], y0[i],
+                                       xm, ym,
+                                       x1[i], y1[i],
+                                       xm, ym,
+                                       x2[i], y2[i],
+                                       xm, ym,
                                        width = w,
-                                       fill=face,
-                                       outline=line,
-                                       tags="dice")
+                                       fill = face,
+                                       outline = line,
+                                       tags = "dice")
+            rad = w
+            dotx = [x0[i]]
+            doty = [y0[i]]
+            if die_values[i] == 1:
+                dotx.append(xm)
+                doty.append(ym)
+            else:
+                dotx.append(x1[i])
+                doty.append(y1[i])
+            for d in [0,1]:
+                self.canvas.create_oval(dotx[d] - rad, doty[d] - rad,
+                                        dotx[d] + rad, doty[d] + rad,
+                                        fill = tip,
+                                        width = 0,
+                                        tags = "dice")
 
     def __draw_stone(self, row, col, player_no, y_offset=0):
         color = ["black", "white"][player_no]
@@ -222,10 +245,14 @@ class UrUI(Frame):
             for dy in [-u, +u]:
                 x, y = xc + dx - dot_width/2, yc + dy - dot_width/2
                 self.canvas.create_oval(x, y, x + dot_width, y + dot_width,
-                                        fill=dot_color, tags="stones")
+                                        fill = dot_color,
+                                        width = 0,
+                                        tags = "stones")
         x, y = xc - dot_width/2, yc - dot_width/2
         self.canvas.create_oval(x, y, x + dot_width, y + dot_width,
-                                        fill=dot_color, tags="stones")
+                                fill = dot_color,
+                                width = 0,
+                                tags = "stones")
 
     def __draw_game(self):
         self.canvas.delete("stones")
