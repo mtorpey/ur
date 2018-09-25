@@ -110,11 +110,11 @@ class UrUI(Frame):
         self.canvas.create_oval(xc-rad, yc-rad, xc+rad, yc+rad, width = w, fill=col1, outline=line, tags="board")
 
     def __draw_dice(self, bx0, by0, bx1, by1, die_values):
-        face = "#444"
+        face = "black"
         tip = "white"
-        line = "black"
+        line = "dark gray"
         side = self._side / 3
-        w = self._line_width / 2
+        w = side / 50
 
         adjustment_limit = 1000
 
@@ -195,37 +195,65 @@ class UrUI(Frame):
                                 moved = True
         print nr_adjustments
         # Draw
+        n = 2.5  # inverse size of spot
         for i in range(len(die_values)):
             xm = (x0[i] + x1[i] + x2[i]) / 3
-            ym = (y0[i] + y1[i] + y2[i]) / 3
+            ym = (y0[i] + y1[i] + y2[i]) / 3 - (side/5) # perspective
             self.canvas.create_polygon(x0[i], y0[i],
                                        x1[i], y1[i],
                                        x2[i], y2[i],
-                                       x0[i], y0[i],
-                                       xm, ym,
-                                       x1[i], y1[i],
-                                       xm, ym,
-                                       x2[i], y2[i],
-                                       xm, ym,
                                        width = w,
                                        fill = face,
                                        outline = line,
                                        tags = "dice")
-            rad = w
-            dotx = [x0[i]]
-            doty = [y0[i]]
+            # Side tip #1
+            self.canvas.create_polygon(x0[i], y0[i],
+                                       (n*x0[i] + x1[i]) / (n + 1),
+                                       (n*y0[i] + y1[i]) / (n + 1),
+                                       (n*x0[i] + xm   ) / (n + 1),
+                                       (n*y0[i] + ym   ) / (n + 1),
+                                       (n*x0[i] + x2[i]) / (n + 1),
+                                       (n*y0[i] + y2[i]) / (n + 1),
+                                       width = 0,
+                                       fill = tip,
+                                       outline = tip,
+                                       tags = "dice")
             if die_values[i] == 1:
-                dotx.append(xm)
-                doty.append(ym)
+                # Top tip
+                self.canvas.create_polygon((n*xm + x0[i]) / (n + 1),
+                                           (n*ym + y0[i]) / (n + 1),
+                                           (n*xm + x1[i]) / (n + 1),
+                                           (n*ym + y1[i]) / (n + 1),
+                                           (n*xm + x2[i]) / (n + 1),
+                                           (n*ym + y2[i]) / (n + 1),
+                                           width = 0,
+                                           fill = tip,
+                                           outline = tip,
+                                           tags = "dice")
             else:
-                dotx.append(x1[i])
-                doty.append(y1[i])
-            for d in [0,1]:
-                self.canvas.create_oval(dotx[d] - rad, doty[d] - rad,
-                                        dotx[d] + rad, doty[d] + rad,
-                                        fill = tip,
-                                        width = 0,
-                                        tags = "dice")
+                # Side tip #2
+                self.canvas.create_polygon(x1[i], y1[i],
+                                           (n*x1[i] + x0[i]) / (n + 1),
+                                           (n*y1[i] + y0[i]) / (n + 1),
+                                           (n*x1[i] + xm   ) / (n + 1),
+                                           (n*y1[i] + ym   ) / (n + 1),
+                                           (n*x1[i] + x2[i]) / (n + 1),
+                                           (n*y1[i] + y2[i]) / (n + 1),
+                                           width = 0,
+                                           fill = tip,
+                                           outline = tip,
+                                           tags = "dice")
+
+            # Grey outline
+            self.canvas.create_line(x0[i], y0[i], xm, ym,
+                                    x1[i], y1[i], xm, ym,
+                                    x2[i], y2[i],
+                                    x0[i], y0[i],
+                                    x1[i], y1[i],
+                                    x2[i], y2[i],
+                                    width = w,
+                                    fill = line,
+                                    tags = "dice")
 
     def __draw_stone(self, row, col, player_no, y_offset=0):
         color = ["black", "white"][player_no]
