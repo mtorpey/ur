@@ -443,9 +443,9 @@ class UrUI(Frame):
         dice = self._game_state.get_die_values()
 
         self.__draw_dice(self._margin + self._side * 5,
-                         self._margin + self._side * (1-player) * 2,
-                         self._margin + self._side * 6,
-                         self._margin + self._side * (1-player) * 2 + self._side,
+                         self._margin + self._side * (1-player) * 2 + self._line_width*3/4,
+                         self._margin + self._side * 6 - self._line_width*3/4,
+                         self._margin + self._side * (1-player) * 2 + self._side - self._line_width*3/4,
                          dice)
 
         text = self._player_descriptions[player] + " must move " + str(val)
