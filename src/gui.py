@@ -396,7 +396,7 @@ class UrUI(Frame):
                                   self._stock_col[player_no])
                 else:
                     row, col = self._game_state.path_coords(player_no, pos)
-                self.__highlight_box(row, col, "dark green")
+                self.__highlight_box(row, col, "#0a0")
         else:
             self.__highlight_box(self._row, self._col, "red")
             pos = self._game_state.get_path_pos(player_no, self._row, self._col)
@@ -407,7 +407,7 @@ class UrUI(Frame):
                 row, col = self._game_state.path_coords(player_no, target_pos)
             else:
                 row, col = self._goal_row[player_no], self._goal_col[player_no]
-            self.__highlight_box(row, col, "dark green")
+            self.__highlight_box(row, col, "#0a0")
 
     def __highlight_box(self, row, col, color):
         x0 = self._margin + col * self._side + 1
@@ -415,7 +415,7 @@ class UrUI(Frame):
         x1 = self._margin + (col + 1) * self._side - 1
         y1 = self._margin + (row + 1) * self._side - 1
         self.canvas.create_rectangle(x0, y0, x1, y1,
-                                     width = self._line_width,
+                                     width = self._line_width * 1.5,
                                      outline = color,
                                      tags = "highlights")
 
