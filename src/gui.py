@@ -15,7 +15,7 @@ class UrUI(Frame):
         self._margin = self._side / 4
         self._width = (self._margin * 2 +
                        self._side * self._game_state.get_width())
-        self._height = (self._margin * 3 +
+        self._height = (self._margin * 3 + self._side +
                         self._side * self._game_state.get_height())
         self._line_width = self._side / 20
 
@@ -24,10 +24,9 @@ class UrUI(Frame):
         self._goal_row, self._goal_col = [2, 0], [5, 5]
 
         self._print_string = ""
-        self._roll_button_height = self._side / 2
 
         self.__initUI()
-        parent.geometry("%dx%d" % (self._width, self._height + self._roll_button_height))
+        parent.geometry("%dx%d" % (self._width, self._height))
 
         self._delay = 1000
 
@@ -57,18 +56,20 @@ class UrUI(Frame):
                              height = self._height,
                              highlightthickness = 0)
 
-        self.canvas.pack(fill=BOTH, side=TOP)
+        self.canvas.pack(fill=BOTH, side=TOP, expand=1)
 
-        roll_button = Button(self,
-                             text = "Roll",
-                             font=("Arial", self._margin),
-                             command = self.__roll_button_clicked)
-        roll_button.pack(fill=BOTH, side=BOTTOM)
+        self._roll_button = Button(self.canvas,
+                                   text = "Roll",
+                                   font=("Arial", self._margin),
+                                   height = 2,
+                                   width = 10,
+                                   command = self.__roll_button_clicked)
+        self._roll_button.pack(side=BOTTOM)
 
         self.__draw_board()
         self.__draw_game()
 
-        self.canvas.bind("<Configure>", self.__window_resized)
+        self.bind("<Configure>", self.__window_resized)
 
         self.canvas.bind("<Button-1>", self.__cell_clicked)
         self.canvas.bind("<Key>", self.__key_pressed)
@@ -427,7 +428,10 @@ class UrUI(Frame):
     def __window_resized(self, event):
         #print("Window resized: " + str(event.width) + "x" + str(event.height))
         #print("_side = " + str(self._side))
-        self._side = int(round(event.width / 17.0 * 2))
+        self._side = min(int(round(event.width /
+                                   (self._game_state.get_width() + 0.5))),
+                         int(round(event.height /
+                                   (self._game_state.get_height() + 1.75))) )
         # TODO: don't duplicate the code below
         self._margin = self._side / 4
         self._width = (self._margin * 2 +
@@ -441,6 +445,11 @@ class UrUI(Frame):
         if self._has_rolled:
             self.__draw_dice()
         self.__print()
+        self._roll_button.config(text = "Roll",
+                                 font=("Arial", self._margin),
+                                 height = 2,
+                                 width = 10,
+                                 command = self.__roll_button_clicked)
 
     def __roll_button_clicked(self):
         if (self._game_state.is_game_finished() or
