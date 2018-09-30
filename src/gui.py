@@ -15,7 +15,7 @@ class UrUI(Frame):
         self._margin = self._side / 4
         self._width = (self._margin * 2 +
                        self._side * self._game_state.get_width())
-        self._height = (self._margin * 2 +
+        self._height = (self._margin * 3 +
                         self._side * self._game_state.get_height())
         self._line_width = self._side / 20
 
@@ -23,8 +23,11 @@ class UrUI(Frame):
         self._stock_row, self._stock_col = [2, 0], [4, 4]
         self._goal_row, self._goal_col = [2, 0], [5, 5]
 
+        self._print_string = ""
+        self._roll_button_height = self._side / 2
+
         self.__initUI()
-        parent.geometry("%dx%d" % (self._width, self._height + 40))
+        parent.geometry("%dx%d" % (self._width, self._height + self._roll_button_height))
 
         self._delay = 1000
 
@@ -58,6 +61,7 @@ class UrUI(Frame):
 
         roll_button = Button(self,
                              text = "Roll",
+                             font=("Arial", self._margin),
                              command = self.__roll_button_clicked)
         roll_button.pack(fill=BOTH, side=BOTTOM)
 
@@ -109,12 +113,22 @@ class UrUI(Frame):
         rad = (x1 - x0) / 7
         self.canvas.create_oval(xc-rad, yc-rad, xc+rad, yc+rad, width = w, fill=col1, outline=line, tags="board")
 
-    def __draw_dice(self, bx0, by0, bx1, by1, die_values):
+    def __draw_dice(self):
+        self.canvas.delete("dice")
+        
         face = "black"
         tip = "white"
         line = "dark gray"
         side = self._side / 3
         w = side / 50
+
+        player = self._game_state.get_current_player()
+        die_values = self._game_state.get_die_values()
+
+        bx0 = self._margin + self._side * 5 + self._line_width*3/4
+        by0 = self._margin + self._side * (1-player) * 2 + self._line_width*3/4
+        bx1 = self._margin + self._side * 6 - self._line_width*3/4
+        by1 = self._margin + self._side * (1-player) * 2 + self._side - self._line_width*3/4
 
         adjustment_limit = 1000
 
@@ -423,6 +437,10 @@ class UrUI(Frame):
         self._line_width = self._side / 20
         self.__draw_board()
         self.__draw_game()
+        self.__draw_highlights()
+        if self._has_rolled:
+            self.__draw_dice()
+        self.__print()
 
     def __roll_button_clicked(self):
         if (self._game_state.is_game_finished() or
@@ -440,13 +458,8 @@ class UrUI(Frame):
 
         player = self._game_state.get_current_player()
         val = self._game_state.get_current_roll_value()
-        dice = self._game_state.get_die_values()
 
-        self.__draw_dice(self._margin + self._side * 5,
-                         self._margin + self._side * (1-player) * 2 + self._line_width*3/4,
-                         self._margin + self._side * 6 - self._line_width*3/4,
-                         self._margin + self._side * (1-player) * 2 + self._side - self._line_width*3/4,
-                         dice)
+        self.__draw_dice()
 
         text = self._player_descriptions[player] + " must move " + str(val)
         self.__print(text)
@@ -458,9 +471,12 @@ class UrUI(Frame):
 
         self.__draw_highlights()
 
-    def __print(self, string):
+    def __print(self, string = None):
         self.canvas.delete("roll")
+        if string == None:
+            string = self._print_string
+        self._print_string = string
         x = self._width / 2
-        y = self._height - self._margin / 2
+        y = self._height
         self.canvas.create_text(x, y, text=string, tags="roll", fill="black",
                                 font=("Arial", self._margin / 2))
