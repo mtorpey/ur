@@ -1,6 +1,6 @@
 from math import sqrt, pi, sin, cos
 from ai import AIPlayer
-from Tkinter import Tk, Canvas, Frame, Button, BOTH, TOP, BOTTOM
+from Tkinter import Tk, Canvas, Frame, Button, BOTH, TOP, SE
 from random import uniform
 
 class UrUI(Frame):
@@ -58,13 +58,27 @@ class UrUI(Frame):
 
         self.canvas.pack(fill=BOTH, side=TOP, expand=1)
 
+        self.canvas.grid_rowconfigure(0, weight=1)
+        self.canvas.grid_columnconfigure(0, weight=1)
+        self.canvas.grid_columnconfigure(3, weight=1)
+
         self._roll_button = Button(self.canvas,
                                    text = "Roll",
                                    font=("Arial", self._margin),
                                    height = 2,
                                    width = 10,
+                                   borderwidth = self._line_width / 2,
                                    command = self.__roll_button_clicked)
-        self._roll_button.pack(side=BOTTOM)
+        self._roll_button.grid(row=1, column=1, sticky=SE)
+
+        self._opts_button = Button(self.canvas,
+                                   text = "Options",
+                                   font=("Arial", self._margin),
+                                   height = 2,
+                                   width = 10,
+                                   borderwidth = self._line_width / 2,
+                                   command = self.__roll_button_clicked)
+        self._opts_button.grid(row=1, column=2, sticky=SE)
 
         self.__draw_board()
         self.__draw_game()
@@ -445,11 +459,10 @@ class UrUI(Frame):
         if self._has_rolled:
             self.__draw_dice()
         self.__print()
-        self._roll_button.config(text = "Roll",
-                                 font=("Arial", self._margin),
-                                 height = 2,
-                                 width = 10,
-                                 command = self.__roll_button_clicked)
+        self._roll_button.config(font=("Arial", self._margin),
+                                 borderwidth = self._line_width / 2)
+        self._opts_button.config(font=("Arial", self._margin),
+                                 borderwidth = self._line_width / 2)
 
     def __roll_button_clicked(self):
         if (self._game_state.is_game_finished() or
