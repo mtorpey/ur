@@ -17,6 +17,7 @@ class UrUI(Frame):
                        self._side * self._game_state.get_width())
         self._height = (self._margin * 3 + self._side +
                         self._side * self._game_state.get_height())
+        self._x_indent = 0
         self._line_width = self._side / 20
 
         self._row, self._col = -1, -1
@@ -96,7 +97,7 @@ class UrUI(Frame):
         for row in xrange(self._game_state.get_height()):
             for col in xrange(self._game_state.get_width()):
                 if self._game_state.is_on_board(row, col):
-                    x0 = self._margin + self._side * col
+                    x0 = self._margin + self._side * col + self._x_indent
                     y0 = self._margin + self._side * row
                     x1 = x0 + self._side
                     y1 = y0 + self._side
@@ -140,9 +141,9 @@ class UrUI(Frame):
         player = self._game_state.get_current_player()
         die_values = self._game_state.get_die_values()
 
-        bx0 = self._margin + self._side * 5 + self._line_width*3/4
+        bx0 = self._margin + self._side * 5 + self._line_width*3/4 + self._x_indent
         by0 = self._margin + self._side * (1-player) * 2 + self._line_width*3/4
-        bx1 = self._margin + self._side * 6 - self._line_width*3/4
+        bx1 = self._margin + self._side * 6 - self._line_width*3/4 + self._x_indent
         by1 = self._margin + self._side * (1-player) * 2 + self._side - self._line_width*3/4
 
         adjustment_limit = 1000
@@ -290,7 +291,7 @@ class UrUI(Frame):
         stone_width = self._side / 2
         dot_width = stone_width / 6
         w = self._line_width / 3
-        x0 = self._margin + self._side * col + (self._side - stone_width) / 2
+        x0 = self._margin + self._side * col + (self._side - stone_width) / 2 + self._x_indent
         y0 = self._margin + self._side * row + (self._side - stone_width) / 2 + y_offset
         x1 = x0 + stone_width
         y1 = y0 + stone_width
@@ -335,7 +336,7 @@ class UrUI(Frame):
             self._ai_players[self._game_state.get_current_player()] or
             not self._has_rolled):
             return
-        x, y = event.x, event.y
+        x, y = event.x - self._x_indent, event.y
         if (self._margin < x < self._width - self._margin and
             self._margin < y < self._height - self._margin):
             self.canvas.focus_set()
@@ -424,9 +425,9 @@ class UrUI(Frame):
             self.__highlight_box(row, col, "#0a0")
 
     def __highlight_box(self, row, col, color):
-        x0 = self._margin + col * self._side + 1
+        x0 = self._margin + col * self._side + 1 + self._x_indent
         y0 = self._margin + row * self._side + 1
-        x1 = self._margin + (col + 1) * self._side - 1
+        x1 = self._margin + (col + 1) * self._side - 1 + self._x_indent
         y1 = self._margin + (row + 1) * self._side - 1
         self.canvas.create_rectangle(x0, y0, x1, y1,
                                      width = self._line_width * 1.5,
@@ -445,13 +446,14 @@ class UrUI(Frame):
         self._side = min(int(round(event.width /
                                    (self._game_state.get_width() + 0.5))),
                          int(round(event.height /
-                                   (self._game_state.get_height() + 1.75))) )
+                                   (self._game_state.get_height() + 1.75))))
         # TODO: don't duplicate the code below
         self._margin = self._side / 4
         self._width = (self._margin * 2 +
                        self._side * self._game_state.get_width())
         self._height = (self._margin * 2 +
                         self._side * self._game_state.get_height())
+        self._x_indent = (event.width - self._width) / 2
         self._line_width = self._side / 20
         self.__draw_board()
         self.__draw_game()
@@ -498,7 +500,7 @@ class UrUI(Frame):
         if string == None:
             string = self._print_string
         self._print_string = string
-        x = self._width / 2
+        x = self._width / 2 + self._x_indent
         y = self._height
         self.canvas.create_text(x, y, text=string, tags="roll", fill="black",
                                 font=("Arial", self._margin / 2))
