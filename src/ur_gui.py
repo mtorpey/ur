@@ -11,7 +11,6 @@ else:
 
 game_state = GameState(ruleset)
 
-root = Tk()
-UrUI(root, game_state)
-root.mainloop()
-
+main_window = Tk()
+UrUI(main_window, game_state)
+main_window.mainloop()

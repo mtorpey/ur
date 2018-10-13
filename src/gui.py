@@ -78,7 +78,7 @@ class UrUI(Frame):
                                    height = 2,
                                    width = 10,
                                    borderwidth = self._line_width / 2,
-                                   command = self.__roll_button_clicked)
+                                   command = self.__opts_button_clicked)
         self._opts_button.grid(row=1, column=2, sticky=SE)
 
         self.__draw_board()
@@ -466,6 +466,11 @@ class UrUI(Frame):
         self._opts_button.config(font=("Arial", self._margin),
                                  borderwidth = self._line_width / 2)
 
+    def __opts_button_clicked(self):
+        opts_window = Tk()
+        OptsUI(opts_window)
+        opts_window.mainloop()
+
     def __roll_button_clicked(self):
         if (self._game_state.is_game_finished() or
             self._ai_players[self._game_state.get_current_player()] or
@@ -504,3 +509,20 @@ class UrUI(Frame):
         y = self._height
         self.canvas.create_text(x, y, text=string, tags="roll", fill="black",
                                 font=("Arial", self._margin / 2))
+
+
+
+class OptsUI(Frame):
+    def __init__(self, parent):
+        self._parent = parent
+        Frame.__init__(self, parent)
+        self.__initUI()
+        parent.geometry("%dx%d" % (100,100))
+
+    def __initUI(self):
+        self._parent.title("Options")
+        self.pack(fill=BOTH, expand=1)
+        self.bind("<Configure>", self.__window_resized)
+
+    def __window_resized(self, event):
+        print "resized:", event
