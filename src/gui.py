@@ -1,6 +1,6 @@
 from math import sqrt, pi, sin, cos
 from ai import AIPlayer
-from Tkinter import Tk, Canvas, Frame, Button, BOTH, TOP, SE
+from Tkinter import Tk, Canvas, Frame, Button, BOTH, TOP, NW, SE, IntVar, Radiobutton, Label
 from random import uniform
 
 class UrUI(Frame):
@@ -31,23 +31,11 @@ class UrUI(Frame):
 
         self._delay = 1000
 
-        # Setup AI players
-        nr_players = 1
-        colors = ["Black", "White"]
-        self._ai_players = []
-        self._player_descriptions = []
-        for i in [0, 1]:
-            if i < nr_players:
-                self._ai_players.append(None)
-                self._player_descriptions.append(colors[i] + " (human)")
-            else:
-                self._ai_players.append(AIPlayer())
-                self._player_descriptions.append(colors[i] + " (AI)")
+        self._nrplayers = 2
 
-        # Start
-        if self._ai_players[self._game_state.get_current_player()]:
-            self.__print(". . .")
-            self.after(self._delay, self.__roll)
+        # Setup AI players
+        self._initAI()
+
 
     def __initUI(self):
         self._parent.title("Royal Game of Ur")
@@ -88,6 +76,22 @@ class UrUI(Frame):
 
         self.canvas.bind("<Button-1>", self.__cell_clicked)
         self.canvas.bind("<Key>", self.__key_pressed)
+
+    def _initAI(self):
+        colors = ["Black", "White"]
+        self._ai_players = []
+        self._player_descriptions = []
+        for i in [0, 1]:
+            if i < self._nrplayers:
+                self._ai_players.append(None)
+                self._player_descriptions.append(colors[i] + " (human)")
+            else:
+                self._ai_players.append(AIPlayer())
+                self._player_descriptions.append(colors[i] + " (AI)")
+        # Start
+        if self._ai_players[self._game_state.get_current_player()]:
+            self.__print(". . .")
+            self.after(self._delay, self.__roll)
 
     def __draw_board(self):
         self.canvas.delete("board")
@@ -131,7 +135,7 @@ class UrUI(Frame):
 
     def __draw_dice(self):
         self.canvas.delete("dice")
-        
+
         face = "black"
         tip = "white"
         line = "dark gray"
@@ -468,7 +472,7 @@ class UrUI(Frame):
 
     def __opts_button_clicked(self):
         opts_window = Tk()
-        OptsUI(opts_window)
+        OptsUI(opts_window, self)
         opts_window.mainloop()
 
     def __roll_button_clicked(self):
@@ -511,18 +515,37 @@ class UrUI(Frame):
                                 font=("Arial", self._margin / 2))
 
 
-
 class OptsUI(Frame):
-    def __init__(self, parent):
+    def __init__(self, parent, urui):
         self._parent = parent
+        self._urui = urui
         Frame.__init__(self, parent)
         self.__initUI()
-        parent.geometry("%dx%d" % (100,100))
+        self._width = 300
+        self._height = 300
+        parent.geometry("%dx%d" % (self._width, self._height))
 
     def __initUI(self):
         self._parent.title("Options")
         self.pack(fill=BOTH, expand=1)
         self.bind("<Configure>", self.__window_resized)
 
+        self._nrplayers = IntVar(self)
+        self._nrplayers.set(self._urui._nrplayers)
+        r0 = Radiobutton(self, text="0 players (AI vs AI)", variable=self._nrplayers, command=lambda : self._update_options(), value=0)
+        r1 = Radiobutton(self, text="1 player (human vs AI)", variable=self._nrplayers, command=lambda : self._update_options(), value=1)
+        r2 = Radiobutton(self, text="2 players (human vs human)", variable=self._nrplayers, command=lambda : self._update_options(), value=2)
+        r0.grid(row=0, column=0, sticky=NW)
+        r1.grid(row=1, column=0, sticky=NW)
+        r2.grid(row=2, column=0, sticky=NW)
+
+    def _update_options(self):
+        self._urui._nrplayers = self._nrplayers.get()
+        self._urui._initAI()
+
     def __window_resized(self, event):
-        print "resized:", event
+        # Do nothing for now
+        pass
+
+    def show(self):
+        print self._nrplayers.get()
