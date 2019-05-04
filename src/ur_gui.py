@@ -1,5 +1,5 @@
 import sys
-from Tkinter import Tk
+from tkinter import Tk
 
 from gamestate import *
 from gui import *

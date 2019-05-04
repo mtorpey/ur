@@ -150,7 +150,7 @@ class GameState:
         assert player_no == 0 or player_no == 1
         assert row >= 0 and row < self._height
         assert col >= 0 and col < self._width
-        for pos in xrange(1, self._ruleset.path_length()+1):
+        for pos in range(1, self._ruleset.path_length()+1):
             if (row, col) == self.path_coords(player_no, pos):
                 return pos
         return None

@@ -1,6 +1,6 @@
 from math import sqrt, pi, sin, cos
 from ai import AIPlayer
-from Tkinter import Tk, Canvas, Frame, Button, BOTH, TOP, NW, SE, IntVar, Radiobutton, Label
+from tkinter import Tk, Canvas, Frame, Button, BOTH, TOP, NW, SE, IntVar, Radiobutton, Label
 from random import uniform
 
 class UrUI(Frame):
@@ -53,7 +53,7 @@ class UrUI(Frame):
 
         self._roll_button = Button(self.canvas,
                                    text = "Roll",
-                                   font=("Arial", self._margin),
+                                   font=("Arial", int(self._margin)),
                                    height = 2,
                                    width = 10,
                                    borderwidth = self._line_width / 2,
@@ -62,7 +62,7 @@ class UrUI(Frame):
 
         self._opts_button = Button(self.canvas,
                                    text = "Options",
-                                   font=("Arial", self._margin),
+                                   font=("Arial", int(self._margin)),
                                    height = 2,
                                    width = 10,
                                    borderwidth = self._line_width / 2,
@@ -98,8 +98,8 @@ class UrUI(Frame):
         w = self._line_width
         line = "black"
         fill = "dark khaki"
-        for row in xrange(self._game_state.get_height()):
-            for col in xrange(self._game_state.get_width()):
+        for row in range(self._game_state.get_height()):
+            for col in range(self._game_state.get_width()):
                 if self._game_state.is_on_board(row, col):
                     x0 = self._margin + self._side * col + self._x_indent
                     y0 = self._margin + self._side * row
@@ -227,7 +227,7 @@ class UrUI(Frame):
                                 y1[i] += diff
                                 y2[i] += diff
                                 moved = True
-        print nr_adjustments
+
         # Draw
         n = 2.5  # inverse size of spot
         for i in range(len(die_values)):
@@ -320,8 +320,8 @@ class UrUI(Frame):
         self.canvas.delete("stones")
 
         # Stones on the board
-        for row in xrange(self._game_state.get_height()):
-            for col in xrange(self._game_state.get_width()):
+        for row in range(self._game_state.get_height()):
+            for col in range(self._game_state.get_width()):
                 if self._game_state.is_on_board(row, col):
                     space = self._game_state.get_space(row, col)
                     if space == 0 or space == 1:
@@ -330,7 +330,7 @@ class UrUI(Frame):
         # Stock stones
         for player in [0, 1]:
             nr_stones = self._game_state.get_stock(player)
-            for i in xrange(nr_stones):
+            for i in range(nr_stones):
                 self.__draw_stone(self._stock_row[player],
                                   self._stock_col[player],
                                   player, - self._side * (i-nr_stones/2.0) / 16)
@@ -345,8 +345,8 @@ class UrUI(Frame):
             self._margin < y < self._height - self._margin):
             self.canvas.focus_set()
 
-            row = (y - self._margin) / self._side
-            col = (x - self._margin) / self._side
+            row = int((y - self._margin) / self._side)
+            col = int((x - self._margin) / self._side)
 
             player_no = self._game_state.get_current_player()
             roll = self._game_state.get_current_roll_value()
@@ -465,9 +465,9 @@ class UrUI(Frame):
         if self._has_rolled:
             self.__draw_dice()
         self.__print()
-        self._roll_button.config(font=("Arial", self._margin),
+        self._roll_button.config(font=("Arial", int(self._margin)),
                                  borderwidth = self._line_width / 2)
-        self._opts_button.config(font=("Arial", self._margin),
+        self._opts_button.config(font=("Arial", int(self._margin)),
                                  borderwidth = self._line_width / 2)
 
     def __opts_button_clicked(self):
@@ -512,7 +512,7 @@ class UrUI(Frame):
         x = self._width / 2 + self._x_indent
         y = self._height
         self.canvas.create_text(x, y, text=string, tags="roll", fill="black",
-                                font=("Arial", self._margin / 2))
+                                font=("Arial", int(self._margin / 2)))
 
 
 class OptsUI(Frame):
@@ -548,4 +548,4 @@ class OptsUI(Frame):
         pass
 
     def show(self):
-        print self._nrplayers.get()
+        print(self._nrplayers.get())

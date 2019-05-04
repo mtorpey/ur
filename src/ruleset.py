@@ -1,4 +1,4 @@
-import ConfigParser
+import configparser
 import re
 import sys
 
@@ -12,7 +12,7 @@ class RuleSet:
         pass
 
     def __init__(self, filename=None):
-        parser = ConfigParser.RawConfigParser()
+        parser = configparser.RawConfigParser()
 
         # Get the defaults (should include every option)
         parser.read(DEFAULT_RULESET_FILE)
