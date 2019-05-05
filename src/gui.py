@@ -1,6 +1,6 @@
 from math import sqrt, pi, sin, cos
 from ai import AIPlayer
-from tkinter import Tk, Canvas, Frame, Button, BOTH, TOP, NW, SE, IntVar, Radiobutton, Label
+from tkinter import Tk, Canvas, Frame, Button, BOTH, TOP, NW, SE, IntVar, Radiobutton, Label, TclError
 from random import uniform
 
 class UrUI(Frame):
@@ -471,9 +471,14 @@ class UrUI(Frame):
                                  borderwidth = self._line_width / 2)
 
     def __opts_button_clicked(self):
-        opts_window = Tk()
-        OptsUI(opts_window, self)
-        opts_window.mainloop()
+        try:
+            self._opts_window.size()
+            # opts window already exists
+        except(AttributeError, TclError):
+            # Make new opts window
+            self._opts_window = Tk()
+            OptsUI(self._opts_window, self)
+            self._opts_window.mainloop()
 
     def __roll_button_clicked(self):
         if (self._game_state.is_game_finished() or
