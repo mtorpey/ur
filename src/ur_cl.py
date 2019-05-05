@@ -7,27 +7,27 @@ from time import sleep
 ai_sleep = 1.0
 stone_symbols = ['O', 'X']
 
+
 def print_board(game_state):
 
     box = [
-        u'\u2500', # -  0
-        u'\u2502', # |  1
-        u'\u250C', # r  2
-        u'\u2510', # '| 3
-        u'\u2514', # L  4
-        u'\u2518', # J  5
-        u'\u251C', # |- 6
-        u'\u2524', # -| 7
-        u'\u252C', # T  8
-        u'\u2534', # _|_9
+        u'\u2500',  # -  0
+        u'\u2502',  # |  1
+        u'\u250C',  # r  2
+        u'\u2510',  # '| 3
+        u'\u2514',  # L  4
+        u'\u2518',  # J  5
+        u'\u251C',  # |- 6
+        u'\u2524',  # -| 7
+        u'\u252C',  # T  8
+        u'\u2534',  # _|_9
         u'\u253C'  # + 10
     ]
 
-    cell_chars = {0:stone_symbols[0], 1:stone_symbols[1], 2:' ', 3:' '}
+    cell_chars = {0: stone_symbols[0], 1: stone_symbols[1], 2: ' ', 3: ' '}
 
     def cell_char(game_state, row, col):
         return cell_chars[game_state.get_space(row, col)]
-
 
     def is_on_board(row, col):
         return (row >= 0 and row < height and
@@ -81,19 +81,19 @@ def print_board(game_state):
         lines[row] = list(lines[row])
         for col in range(len(lines[row])):
             if lines[row][col] == '#':
-                id = 0;
-                if not (row-1 < 0 or lines[row-1][col] == " "): # up
-                    id += 8
-                if not (col+1 >= len(lines[row]) or lines[row][col+1] == " "): # right
-                    id += 4
-                if not (row+1 >= len(lines) or lines[row+1][col] == " "): # down
-                    id += 2
-                if not (col-1 < 0 or lines[row][col-1] == " "): # left
-                    id += 1
+                id = 0
+                if not (row-1 < 0 or lines[row-1][col] == " "):
+                    id += 8  # up
+                if not (col+1 >= len(lines[row]) or lines[row][col+1] == " "):
+                    id += 4  # right
+                if not (row+1 >= len(lines) or lines[row+1][col] == " "):
+                    id += 2  # down
+                if not (col-1 < 0 or lines[row][col-1] == " "):
+                    id += 1  # left
                 # [up right down left] bit lineing
                 corners = [" ", "A", "A", box[3], "A", box[0], box[2], box[8],
                            "A", box[5], box[1], box[7], box[4], box[9], box[6],
-                           box[10]];
+                           box[10]]
                 lines[row][col] = corners[id]
 
     # Add indicators
@@ -114,6 +114,7 @@ def print_board(game_state):
         print "".join(line)
     print ""
 
+
 if len(sys.argv) > 1:
     ruleset = sys.argv[1]
 else:
@@ -129,7 +130,7 @@ except RuleSet.BadRuleSetError:
     sys.exit()
 
 nr_players = None
-while not nr_players in [0, 1, 2]:
+while nr_players not in [0, 1, 2]:
     print "How many players? [0/1/2]:"
     line = sys.stdin.readline().rstrip()
     if line in ["q", "x", "quit", "exit"]:
@@ -153,10 +154,10 @@ while not game_state.is_game_finished():
     print_board(game_state)
     player_no = game_state.get_current_player()
     legal_moves = game_state.get_legal_moves()
-    print (descriptions[player_no] + " rolls a " +
-           str(game_state.get_current_roll()) + " and must move " +
-           str(game_state.get_current_roll_value()) + " " +
-           str(legal_moves) + ":")
+    print(descriptions[player_no] + " rolls a " +
+          str(game_state.get_current_roll()) + " and must move " +
+          str(game_state.get_current_roll_value()) + " " +
+          str(legal_moves) + ":")
     if ai_players[player_no]:
         # AI turn
         sleep(ai_sleep)

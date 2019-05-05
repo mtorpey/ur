@@ -1,7 +1,7 @@
 Just run:
 
-$ ./ur
+    ./ur
 
 or to specify a ruleset
 
-$ ./ur rulesets/damian-walker.ruleset
+    ./ur rulesets/damian-walker.ruleset

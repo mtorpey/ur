@@ -1,7 +1,9 @@
 from math import sqrt, pi, sin, cos
 from ai import AIPlayer
-from tkinter import Tk, Canvas, Frame, Button, BOTH, TOP, NW, SE, IntVar, Radiobutton, Label, TclError
+from tkinter import Tk, Canvas, Frame, Button, BOTH, TOP, NW, SE
+from tkinter import IntVar, Radiobutton, Label, TclError
 from random import uniform
+
 
 class UrUI(Frame):
     def __init__(self, parent, game_state):
@@ -36,14 +38,13 @@ class UrUI(Frame):
         # Setup AI players
         self._initAI()
 
-
     def __initUI(self):
         self._parent.title("Royal Game of Ur")
         self.pack(fill=BOTH, expand=1)
         self.canvas = Canvas(self,
-                             width = self._width,
-                             height = self._height,
-                             highlightthickness = 0)
+                             width=self._width,
+                             height=self._height,
+                             highlightthickness=0)
 
         self.canvas.pack(fill=BOTH, side=TOP, expand=1)
 
@@ -52,21 +53,21 @@ class UrUI(Frame):
         self.canvas.grid_columnconfigure(3, weight=1)
 
         self._roll_button = Button(self.canvas,
-                                   text = "Roll",
+                                   text="Roll",
                                    font=("Arial", int(self._margin)),
-                                   height = 2,
-                                   width = 10,
-                                   borderwidth = self._line_width / 2,
-                                   command = self.__roll_button_clicked)
+                                   height=2,
+                                   width=10,
+                                   borderwidth=self._line_width / 2,
+                                   command=self.__roll_button_clicked)
         self._roll_button.grid(row=1, column=1, sticky=SE)
 
         self._opts_button = Button(self.canvas,
-                                   text = "Options",
+                                   text="Options",
                                    font=("Arial", int(self._margin)),
-                                   height = 2,
-                                   width = 10,
-                                   borderwidth = self._line_width / 2,
-                                   command = self.__opts_button_clicked)
+                                   height=2,
+                                   width=10,
+                                   borderwidth=self._line_width / 2,
+                                   command=self.__opts_button_clicked)
         self._opts_button.grid(row=1, column=2, sticky=SE)
 
         self.__draw_board()
@@ -106,10 +107,10 @@ class UrUI(Frame):
                     x1 = x0 + self._side
                     y1 = y0 + self._side
                     self.canvas.create_rectangle(x0, y0, x1, y1,
-                                                 width = w,
-                                                 outline = line,
-                                                 fill = fill,
-                                                 tags = "board")
+                                                 width=w,
+                                                 outline=line,
+                                                 fill=fill,
+                                                 tags="board")
                     if self._game_state.is_rosette(row, col):
                         self.__draw_rosette(x0+w/2, y0+w/2, x1-w/2, y1-w/2)
 
@@ -122,16 +123,22 @@ class UrUI(Frame):
         yc = (y0 + y1) / 2
         d = (x1 - x0) / (2 + sqrt(2))  # dist from corner to rosette point
         D = d / sqrt(2)                # horizontal component of d
-        self.canvas.create_polygon(xc, yc, xc,   yc-d, x0+d, y0,   xc-D, yc-D, width = w, fill=col2, outline=line, tags="board")
-        self.canvas.create_polygon(xc, yc, xc,   yc-d, x1-d, y0,   xc+D, yc-D, width = w, fill=col1, outline=line, tags="board")
-        self.canvas.create_polygon(xc, yc, xc+d, yc,   x1,   y0+d, xc+D, yc-D, width = w, fill=col2, outline=line, tags="board")
-        self.canvas.create_polygon(xc, yc, xc+d, yc,   x1,   y1-d, xc+D, yc+D, width = w, fill=col1, outline=line, tags="board")
-        self.canvas.create_polygon(xc, yc, xc,   yc+d, x1-d, y1,   xc+D, yc+D, width = w, fill=col2, outline=line, tags="board")
-        self.canvas.create_polygon(xc, yc, xc,   yc+d, x0+d, y1,   xc-D, yc+D, width = w, fill=col1, outline=line, tags="board")
-        self.canvas.create_polygon(xc, yc, xc-d, yc,   x0,   y1-d, xc-D, yc+D, width = w, fill=col2, outline=line, tags="board")
-        self.canvas.create_polygon(xc, yc, xc-d, yc,   x0,   y0+d, xc-D, yc-D, width = w, fill=col1, outline=line, tags="board")
+        paths = [[xc, yc, xc,   yc-d, x1-d, y0,   xc+D, yc-D, col1],
+                 [xc, yc, xc+d, yc,   x1,   y1-d, xc+D, yc+D, col1],
+                 [xc, yc, xc,   yc+d, x0+d, y1,   xc-D, yc+D, col1],
+                 [xc, yc, xc-d, yc,   x0,   y0+d, xc-D, yc-D, col1],
+                 [xc, yc, xc,   yc-d, x0+d, y0,   xc-D, yc-D, col2],
+                 [xc, yc, xc+d, yc,   x1,   y0+d, xc+D, yc-D, col2],
+                 [xc, yc, xc,   yc+d, x1-d, y1,   xc+D, yc+D, col2],
+                 [xc, yc, xc-d, yc,   x0,   y1-d, xc-D, yc+D, col2]]
+        for p in paths:
+            self.canvas.create_polygon(p[0], p[1], p[2], p[3],
+                                       p[4], p[5], p[6], p[7],
+                                       fill=p[8], width=w,
+                                       outline=line, tags="board")
         rad = (x1 - x0) / 7
-        self.canvas.create_oval(xc-rad, yc-rad, xc+rad, yc+rad, width = w, fill=col1, outline=line, tags="board")
+        self.canvas.create_oval(xc-rad, yc-rad, xc+rad, yc+rad,
+                                width=w, fill=col1, outline=line, tags="board")
 
     def __draw_dice(self):
         self.canvas.delete("dice")
@@ -145,10 +152,14 @@ class UrUI(Frame):
         player = self._game_state.get_current_player()
         die_values = self._game_state.get_die_values()
 
-        bx0 = self._margin + self._side * 5 + self._line_width*3/4 + self._x_indent
-        by0 = self._margin + self._side * (1-player) * 2 + self._line_width*3/4
-        bx1 = self._margin + self._side * 6 - self._line_width*3/4 + self._x_indent
-        by1 = self._margin + self._side * (1-player) * 2 + self._side - self._line_width*3/4
+        bx0 = (self._margin + self._side * 5
+               + self._line_width * 3/4 + self._x_indent)
+        by0 = (self._margin + self._side * (1-player) * 2
+               + self._line_width * 3/4)
+        bx1 = (self._margin + self._side * 6
+               - self._line_width * 3/4 + self._x_indent)
+        by1 = (self._margin + self._side * (1-player) * 2
+               + self._side - self._line_width * 3/4)
 
         adjustment_limit = 1000
 
@@ -178,7 +189,7 @@ class UrUI(Frame):
             moved = False
             for i in range(len(die_values)):
                 diff = uniform(side/10, side)
-                for x,y in (x0,y0), (x1,y1), (x2,y2):
+                for x, y in (x0, y0), (x1, y1), (x2, y2):
                     if x[i] < bx0:
                         x0[i] += diff
                         x1[i] += diff
@@ -202,12 +213,12 @@ class UrUI(Frame):
                 for j in range(len(die_values)):
                     if j == i:
                         continue
-                    for (xa,ya,xb,yb) in [(x0[i],y0[i],x1[i],y1[i]),
-                                          (x1[i],y1[i],x2[i],y2[i]),
-                                          (x2[i],y2[i],x0[i],y0[i])]:
-                        for (xc,yc,xd,yd) in [(x0[j],y0[j],x1[j],y1[j]),
-                                              (x1[j],y1[j],x2[j],y2[j]),
-                                              (x2[j],y2[j],x0[j],y0[j])]:
+                    for (xa, ya, xb, yb) in [(x0[i], y0[i], x1[i], y1[i]),
+                                             (x1[i], y1[i], x2[i], y2[i]),
+                                             (x2[i], y2[i], x0[i], y0[i])]:
+                        for (xc, yc, xd, yd) in [(x0[j], y0[j], x1[j], y1[j]),
+                                                 (x1[j], y1[j], x2[j], y2[j]),
+                                                 (x2[j], y2[j], x0[j], y0[j])]:
                             # does (a,b) intersect (c,d)?
                             grad_ab = (yb-ya)/(xb-xa)
                             grad_cd = (yd-yc)/(xd-xc)
@@ -216,8 +227,8 @@ class UrUI(Frame):
                             const_ab = ya - grad_ab*xa
                             const_cd = yc - grad_cd*xc
                             int_x = (const_cd - const_ab) / (grad_ab - grad_cd)
-                            if (min(xa,xb) < int_x < max(xa,xb)
-                                and min(xc,xd) < int_x < max(xc,xd)):
+                            if (min(xa, xb) < int_x < max(xa, xb)
+                                    and min(xc, xd) < int_x < max(xc, xd)):
                                 diff = uniform(-side, side)
                                 x0[i] += diff
                                 x1[i] += diff
@@ -232,26 +243,26 @@ class UrUI(Frame):
         n = 2.5  # inverse size of spot
         for i in range(len(die_values)):
             xm = (x0[i] + x1[i] + x2[i]) / 3
-            ym = (y0[i] + y1[i] + y2[i]) / 3 - (side/5) # perspective
+            ym = (y0[i] + y1[i] + y2[i]) / 3 - (side/5)  # perspective
             self.canvas.create_polygon(x0[i], y0[i],
                                        x1[i], y1[i],
                                        x2[i], y2[i],
-                                       width = w,
-                                       fill = face,
-                                       outline = line,
-                                       tags = "dice")
+                                       width=w,
+                                       fill=face,
+                                       outline=line,
+                                       tags="dice")
             # Side tip #1
             self.canvas.create_polygon(x0[i], y0[i],
                                        (n*x0[i] + x1[i]) / (n + 1),
                                        (n*y0[i] + y1[i]) / (n + 1),
-                                       (n*x0[i] + xm   ) / (n + 1),
-                                       (n*y0[i] + ym   ) / (n + 1),
+                                       (n*x0[i] + xm) / (n + 1),
+                                       (n*y0[i] + ym) / (n + 1),
                                        (n*x0[i] + x2[i]) / (n + 1),
                                        (n*y0[i] + y2[i]) / (n + 1),
-                                       width = 0,
-                                       fill = tip,
-                                       outline = tip,
-                                       tags = "dice")
+                                       width=0,
+                                       fill=tip,
+                                       outline=tip,
+                                       tags="dice")
             if die_values[i] == 1:
                 # Top tip
                 self.canvas.create_polygon((n*xm + x0[i]) / (n + 1),
@@ -260,23 +271,23 @@ class UrUI(Frame):
                                            (n*ym + y1[i]) / (n + 1),
                                            (n*xm + x2[i]) / (n + 1),
                                            (n*ym + y2[i]) / (n + 1),
-                                           width = 0,
-                                           fill = tip,
-                                           outline = tip,
-                                           tags = "dice")
+                                           width=0,
+                                           fill=tip,
+                                           outline=tip,
+                                           tags="dice")
             else:
                 # Side tip #2
                 self.canvas.create_polygon(x1[i], y1[i],
                                            (n*x1[i] + x0[i]) / (n + 1),
                                            (n*y1[i] + y0[i]) / (n + 1),
-                                           (n*x1[i] + xm   ) / (n + 1),
-                                           (n*y1[i] + ym   ) / (n + 1),
+                                           (n*x1[i] + xm) / (n + 1),
+                                           (n*y1[i] + ym) / (n + 1),
                                            (n*x1[i] + x2[i]) / (n + 1),
                                            (n*y1[i] + y2[i]) / (n + 1),
-                                           width = 0,
-                                           fill = tip,
-                                           outline = tip,
-                                           tags = "dice")
+                                           width=0,
+                                           fill=tip,
+                                           outline=tip,
+                                           tags="dice")
 
             # Grey outline
             self.canvas.create_line(x0[i], y0[i], xm, ym,
@@ -285,9 +296,9 @@ class UrUI(Frame):
                                     x0[i], y0[i],
                                     x1[i], y1[i],
                                     x2[i], y2[i],
-                                    width = w,
-                                    fill = line,
-                                    tags = "dice")
+                                    width=w,
+                                    fill=line,
+                                    tags="dice")
 
     def __draw_stone(self, row, col, player_no, y_offset=0):
         color = ["black", "white"][player_no]
@@ -295,8 +306,10 @@ class UrUI(Frame):
         stone_width = self._side / 2
         dot_width = stone_width / 6
         w = self._line_width / 3
-        x0 = self._margin + self._side * col + (self._side - stone_width) / 2 + self._x_indent
-        y0 = self._margin + self._side * row + (self._side - stone_width) / 2 + y_offset
+        x0 = (self._margin + self._side * col
+              + (self._side - stone_width) / 2 + self._x_indent)
+        y0 = (self._margin + self._side * row
+              + (self._side - stone_width) / 2 + y_offset)
         x1 = x0 + stone_width
         y1 = y0 + stone_width
         self.canvas.create_oval(x0, y0, x1, y1, width=w, fill=color,
@@ -307,14 +320,14 @@ class UrUI(Frame):
             for dy in [-u, +u]:
                 x, y = xc + dx - dot_width/2, yc + dy - dot_width/2
                 self.canvas.create_oval(x, y, x + dot_width, y + dot_width,
-                                        fill = dot_color,
-                                        width = 0,
-                                        tags = "stones")
+                                        fill=dot_color,
+                                        width=0,
+                                        tags="stones")
         x, y = xc - dot_width/2, yc - dot_width/2
         self.canvas.create_oval(x, y, x + dot_width, y + dot_width,
-                                fill = dot_color,
-                                width = 0,
-                                tags = "stones")
+                                fill=dot_color,
+                                width=0,
+                                tags="stones")
 
     def __draw_game(self):
         self.canvas.delete("stones")
@@ -333,16 +346,17 @@ class UrUI(Frame):
             for i in range(nr_stones):
                 self.__draw_stone(self._stock_row[player],
                                   self._stock_col[player],
-                                  player, - self._side * (i-nr_stones/2.0) / 16)
+                                  player,
+                                  - self._side * (i-nr_stones/2.0) / 16)
 
     def __cell_clicked(self, event):
         if (self._game_state.is_game_finished() or
             self._ai_players[self._game_state.get_current_player()] or
-            not self._has_rolled):
+                not self._has_rolled):
             return
         x, y = event.x - self._x_indent, event.y
         if (self._margin < x < self._width - self._margin and
-            self._margin < y < self._height - self._margin):
+                self._margin < y < self._height - self._margin):
             self.canvas.focus_set()
 
             row = int((y - self._margin) / self._side)
@@ -355,7 +369,7 @@ class UrUI(Frame):
             if (row, col) == (self._row, self._col):
                 # Deselect this space
                 self._row, self._col = -1, -1
-            elif ((pos != None and self._game_state.is_legal_move(pos)) or
+            elif ((pos is not None and self._game_state.is_legal_move(pos)) or
                   ((row, col) == (self._stock_row[player_no],
                                   self._stock_col[player_no]) and
                    self._game_state.is_legal_move(0))):
@@ -368,7 +382,7 @@ class UrUI(Frame):
                     self.__make_move(0)
             elif (row, col) == (self._goal_row[player_no],
                                 self._goal_col[player_no]):
-                assert(pos == None)
+                assert(pos is None)
                 if (self._row, self._col) != (-1, -1):
                     from_pos = self._game_state.get_path_pos(player_no,
                                                              self._row,
@@ -380,7 +394,7 @@ class UrUI(Frame):
                 # Move to this space
                 from_pos = self._game_state.get_path_pos(player_no,
                                                          self._row, self._col)
-                if from_pos != None and pos == from_pos + roll:
+                if from_pos is not None and pos == from_pos + roll:
                     self.__make_move(from_pos)
 
         self.__draw_highlights()
@@ -418,8 +432,10 @@ class UrUI(Frame):
                 self.__highlight_box(row, col, "#0a0")
         else:
             self.__highlight_box(self._row, self._col, "red")
-            pos = self._game_state.get_path_pos(player_no, self._row, self._col)
-            if pos == None:
+            pos = self._game_state.get_path_pos(player_no,
+                                                self._row,
+                                                self._col)
+            if pos is None:
                 pos = 0
             target_pos = pos + self._game_state.get_current_roll_value()
             if target_pos <= self._game_state.get_path_length():
@@ -434,9 +450,9 @@ class UrUI(Frame):
         x1 = self._margin + (col + 1) * self._side - 1 + self._x_indent
         y1 = self._margin + (row + 1) * self._side - 1
         self.canvas.create_rectangle(x0, y0, x1, y1,
-                                     width = self._line_width * 1.5,
-                                     outline = color,
-                                     tags = "highlights")
+                                     width=self._line_width * 1.5,
+                                     outline=color,
+                                     tags="highlights")
 
     def __key_pressed(self, event):
         if self._game_state.is_game_finished():
@@ -445,8 +461,8 @@ class UrUI(Frame):
             self.__roll_button_clicked()
 
     def __window_resized(self, event):
-        #print("Window resized: " + str(event.width) + "x" + str(event.height))
-        #print("_side = " + str(self._side))
+        # print('Window resized: ', str(event.width), 'x', str(event.height))
+        # print('_side =', str(self._side))
         self._side = min(int(round(event.width /
                                    (self._game_state.get_width() + 0.5))),
                          int(round(event.height /
@@ -466,9 +482,9 @@ class UrUI(Frame):
             self.__draw_dice()
         self.__print()
         self._roll_button.config(font=("Arial", int(self._margin)),
-                                 borderwidth = self._line_width / 2)
+                                 borderwidth=self._line_width / 2)
         self._opts_button.config(font=("Arial", int(self._margin)),
-                                 borderwidth = self._line_width / 2)
+                                 borderwidth=self._line_width / 2)
 
     def __opts_button_clicked(self):
         try:
@@ -483,7 +499,7 @@ class UrUI(Frame):
     def __roll_button_clicked(self):
         if (self._game_state.is_game_finished() or
             self._ai_players[self._game_state.get_current_player()] or
-            self._has_rolled):
+                self._has_rolled):
             return
         self.__roll()
 
@@ -509,9 +525,9 @@ class UrUI(Frame):
 
         self.__draw_highlights()
 
-    def __print(self, string = None):
+    def __print(self, string=None):
         self.canvas.delete("roll")
-        if string == None:
+        if string is None:
             string = self._print_string
         self._print_string = string
         x = self._width / 2 + self._x_indent
@@ -545,7 +561,7 @@ class OptsUI(Frame):
             r.append(Radiobutton(self,
                                  text=button_labels[i],
                                  variable=self._nrplayers,
-                                 command=lambda : self._update_options(),
+                                 command=lambda: self._update_options(),
                                  value=i))
             r[i].grid(row=i, column=0, sticky=NW)
 

@@ -1,8 +1,10 @@
 from ruleset import *
 from random import randint
 
+
 class IllegalMoveError(Exception):
     pass
+
 
 class GameState:
     def __init__(self, ruleset_file=None):
@@ -10,9 +12,9 @@ class GameState:
 
         # Board information (hard-coded)
         # 0 = P0, 1 = P1, 2 = Empty, 3 = Off board
-        self._spaces = [ [2, 2, 2, 2, 3, 3, 2, 2],
-                          [2, 2, 2, 2, 2, 2, 2, 2],
-                          [2, 2, 2, 2, 3, 3, 2, 2] ]
+        self._spaces = [[2, 2, 2, 2, 3, 3, 2, 2],
+                        [2, 2, 2, 2, 2, 2, 2, 2],
+                        [2, 2, 2, 2, 3, 3, 2, 2]]
         self._height = len(self._spaces)
         self._width = len(self._spaces[0])
         self._rosette_rows = [0, 0, 1, 2, 2]
@@ -45,10 +47,10 @@ class GameState:
         row, col = self.path_coords(player_no, path_pos)
         self._spaces[row][col] = 2
 
-    def __move(self, path_from, player_no = None, roll_value = None):
-        if player_no == None:
+    def __move(self, path_from, player_no=None, roll_value=None):
+        if player_no is None:
             player_no = self.get_current_player()
-        if roll_value == None:
+        if roll_value is None:
             roll_value = self.get_current_roll_value()
         assert self.is_legal_move(path_from, player_no, roll_value)
         if path_from == 0:
@@ -56,7 +58,7 @@ class GameState:
         else:
             self.__remove_stone(player_no, path_from)
         path_to = path_from + roll_value
-        if path_to > self._ruleset.path_length(): # we assume this is legal
+        if path_to > self._ruleset.path_length():  # we assume this is legal
             self._home[player_no] += 1
         else:
             if self.get_path_space(player_no, path_to) == 1-player_no:
@@ -66,7 +68,7 @@ class GameState:
             self.__add_stone(player_no, path_to)
             # Extra turn for rosette?
             if (self._ruleset.rosette_extra_turn() and
-                self.is_rosette_path(player_no, path_to)):
+                    self.is_rosette_path(player_no, path_to)):
                 self._extra_turn = True
 
         # Extra turn for special roll?
@@ -85,7 +87,7 @@ class GameState:
         row, col = self.path_coords(player_no, path_pos)
         for i in range(self._ruleset.path_length() + 1):
             if (self._ruleset.path_to_row(1-player_no, i) == row and
-                self._ruleset.path_to_col(1-player_no, i) == col):
+                    self._ruleset.path_to_col(1-player_no, i) == col):
                 return i
 
     #########################
@@ -96,11 +98,11 @@ class GameState:
 
     def get_height(self):
         return self._height
-    
-    def is_legal_move(self, path_from, player_no = None, roll_value = None):
-        if player_no == None:
+
+    def is_legal_move(self, path_from, player_no=None, roll_value=None):
+        if player_no is None:
             player_no = self.get_current_player()
-        if roll_value == None:
+        if roll_value is None:
             roll_value = self.get_current_roll_value()
 
         # Has to at least be a proper square
@@ -123,14 +125,14 @@ class GameState:
             return False
         if (self._ruleset.rosette_safe_square() and
             self.is_rosette_path(player_no, path_to) and
-            space_to == 1-player_no):
+                space_to == 1-player_no):
             return False
         return True
 
-    def get_legal_moves(self, player_no = None, roll_value = None):
-        if player_no == None:
+    def get_legal_moves(self, player_no=None, roll_value=None):
+        if player_no is None:
             player_no = self.get_current_player()
-        if roll_value == None:
+        if roll_value is None:
             roll_value = self.get_current_roll_value()
 
         moves = []
@@ -199,7 +201,7 @@ class GameState:
         return None
 
     def is_game_finished(self):
-        return self.get_winner() != None
+        return self.get_winner() is not None
 
     ##################
     # Public commands
@@ -216,9 +218,9 @@ class GameState:
         return self._die_values
 
     def send_move(self, path_pos):
-        if not (path_pos == None or type(path_pos) is int):
+        if not (path_pos is None or type(path_pos) is int):
             raise TypeError
-        elif path_pos == None:
+        elif path_pos is None:
             if self.get_legal_moves():
                 raise IllegalMoveError
             # Otherwise do nothing
