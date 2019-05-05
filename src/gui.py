@@ -537,12 +537,17 @@ class OptsUI(Frame):
 
         self._nrplayers = IntVar(self)
         self._nrplayers.set(self._urui._nrplayers)
-        r0 = Radiobutton(self, text="0 players (AI vs AI)", variable=self._nrplayers, command=lambda : self._update_options(), value=0)
-        r1 = Radiobutton(self, text="1 player (human vs AI)", variable=self._nrplayers, command=lambda : self._update_options(), value=1)
-        r2 = Radiobutton(self, text="2 players (human vs human)", variable=self._nrplayers, command=lambda : self._update_options(), value=2)
-        r0.grid(row=0, column=0, sticky=NW)
-        r1.grid(row=1, column=0, sticky=NW)
-        r2.grid(row=2, column=0, sticky=NW)
+        button_labels = ['0 players (AI vs AI)',
+                         '1 player (human vs AI)',
+                         '2 players (human vs human)']
+        r = []
+        for i in range(3):
+            r.append(Radiobutton(self,
+                                 text=button_labels[i],
+                                 variable=self._nrplayers,
+                                 command=lambda : self._update_options(),
+                                 value=i))
+            r[i].grid(row=i, column=0, sticky=NW)
 
     def _update_options(self):
         self._urui._nrplayers = self._nrplayers.get()
