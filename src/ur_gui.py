@@ -9,8 +9,6 @@ if len(sys.argv) > 1:
 else:
     ruleset = None
 
-game_state = GameState(ruleset)
-
 main_window = Tk()
-UrUI(main_window, game_state)
+UrUI(main_window, ruleset)
 main_window.mainloop()

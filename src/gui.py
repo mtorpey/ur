@@ -1,14 +1,16 @@
 from math import sqrt, pi, sin, cos
 from ai import AIPlayer
+from gamestate import GameState
 from tkinter import Tk, Canvas, Frame, Button, BOTH, TOP, NW, SE
 from tkinter import IntVar, Radiobutton, Label, TclError
 from random import uniform
 
 
 class UrUI(Frame):
-    def __init__(self, parent, game_state):
+    def __init__(self, parent, ruleset):
         self._parent = parent
-        self._game_state = game_state
+        self._ruleset = ruleset
+        self._game_state = GameState(ruleset)
         Frame.__init__(self, parent)
 
         self._has_rolled = False
@@ -93,6 +95,12 @@ class UrUI(Frame):
         if self._ai_players[self._game_state.get_current_player()]:
             self.__print(". . .")
             self.after(self._delay, self.__roll)
+
+    def _new_game(self):
+        self._game_state = GameState(self._ruleset)
+        self.__draw_board()
+        self.__draw_game()
+        self.__draw_highlights()
 
     def __draw_board(self):
         self.canvas.delete("board")
@@ -413,7 +421,9 @@ class UrUI(Frame):
 
     def __ai_play(self):
         player = self._game_state.get_current_player()
-        assert self._ai_players[player]
+        if self._ai_players[player] is None:
+            self.__roll()  # Changed options since last move
+            return
         x = self._ai_players[player].get_move(self._game_state)
         self.__make_move(x)
 
@@ -551,19 +561,28 @@ class OptsUI(Frame):
         self.pack(fill=BOTH, expand=1)
         self.bind("<Configure>", self.__window_resized)
 
+        # Number of players buttons
         self._nrplayers = IntVar(self)
         self._nrplayers.set(self._urui._nrplayers)
         button_labels = ['0 players (AI vs AI)',
                          '1 player (human vs AI)',
                          '2 players (human vs human)']
-        r = []
         for i in range(3):
-            r.append(Radiobutton(self,
-                                 text=button_labels[i],
-                                 variable=self._nrplayers,
-                                 command=lambda: self._update_options(),
-                                 value=i))
-            r[i].grid(row=i, column=0, sticky=NW)
+            rb = Radiobutton(self,
+                             text=button_labels[i],
+                             variable=self._nrplayers,
+                             command=lambda: self._update_options(),
+                             value=i)
+            rb.grid(row=i, column=0, sticky=NW)
+
+        # New game button
+        ng = Button(self,
+                    text="New game",
+                    height=2,
+                    width=10,
+                    command=self._urui._new_game)
+        ng.grid(row=3, column=0, sticky=NW)
+
 
     def _update_options(self):
         self._urui._nrplayers = self._nrplayers.get()
