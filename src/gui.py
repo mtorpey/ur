@@ -40,6 +40,8 @@ class UrUI(Frame):
         # Setup AI players
         self._initAI()
 
+        print(self._game_state._ruleset.rules_explanation())
+
     def __initUI(self):
         self._parent.title("Royal Game of Ur")
         self.pack(fill=BOTH, expand=1)

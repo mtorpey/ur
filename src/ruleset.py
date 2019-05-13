@@ -95,6 +95,90 @@ class RuleSet:
     def is_extra_turn_move(self, roll_value):
         return roll_value in self._extra_turn_moves
 
+    def rules_explanation(self):
+        """Returns a full description of the rules of this ruleset."""
+        str = f"""Royal Game of Ur
+================
+An ancient game for 2 players
+
+Move each of your stones around the board from the start to the end, and remove
+them all safely before your opponent does the same.  Land on their stones to
+send them back to the start, but don't let them land on yours!
+
+Each player has {self.nr_stones()} stones, which begin at the side of the board
+in that player's "supply".  One player has the black stones, and the other has
+the white stones.  Players take it in turns to roll the {self.nr_dice()} dice
+and move according to how many white dots are pointing upwards.  Each die has a
+50% chance of landing with a dot facing up, so you might roll any number from 0
+to {self.nr_dice()}.
+
+After you roll on your turn, pick one of your own stones, either on the board or
+in your supply, and move it {self._describe_rolls()}  You must follow the path
+shown on the board now, while your opponent follows the mirror image path, which
+sometimes overlaps with yours.
+
+If a stone moves past the end of this path, it moves off the board, and has
+completed its journey.  The first player to "bear off" all {self.nr_stones()} of
+their stones in this way is the winner.
+"""
+        if self.exact_roll_bearoff():
+            str += """
+You must roll the exact number required in order to bear off a stone; that is,
+the number that takes the stone one space past the end of the path shown.
+"""
+        str += """
+Two stones may not share a space.  If you move onto a space occupied by an
+opponent's stone, you remove their stone from the board, and return it to their
+supply.  You may not move a stone onto a space occupied by another one of your
+own stones.
+
+If you cannot make a legal move with your roll, you lose your turn.
+"""
+        if self.rosette_extra_turn():
+            str += """
+If you move a stone onto a rosette, you get another turn straight away.
+"""
+        if self.rosette_safe_square():
+            str += """
+A stone that lies on a rosette is "safe": other stones cannot land on it.
+"""
+            
+        return str
+
+    def _describe_rolls(self):
+        """Describe how the dice rolls correspond to movement.
+
+        Complete the sentence "pick one of your own stones, and move it ".
+
+        """
+
+        # Find all the rolls where you don't move the same number
+        rv = self._roll_values
+        exceptions = [i for i in range(len(rv)) if i != rv[i]]
+        
+        if len(exceptions) == 0:
+            s = "a number of spaces equal to the number you rolled."
+        elif len(exceptions) == 1:
+            i = exceptions[0]
+            s = ("a number of spaces equal to the number you rolled,\n" +
+                 f"except if you rolled a {i} (in which case move {rv[i]})" +
+                 ".")
+        else:
+            moves = [f"if you roll {i}, move {rv[i]}" for i in range(len(rv))]
+            s = "according to the following rule:\n" + '; '.join(moves) + "."
+
+        # Moves that get you an extra turn
+        extra = self.extra_turn_moves()
+        if extra != []:
+            s += "  If you roll a "
+            if len(extra) > 2:
+                s += ", ".join(extra[:-2])
+            if len(extra) > 0:
+                s += " or ".join(extra[-2:-1])  # TODO: broken
+            s += ", you get another turn!"
+
+        return s
+
 
 def comma_separated_ints(string):
     if string == "None":
