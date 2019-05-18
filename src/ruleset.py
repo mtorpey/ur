@@ -3,6 +3,7 @@ import re
 import sys
 
 from os.path import dirname, isfile
+from textwrap import fill
 
 DEFAULT_RULESET_FILE = (dirname(sys.argv[0]) +
                         "/../rulesets/default.ruleset")
@@ -97,8 +98,8 @@ class RuleSet:
 
     def rules_explanation(self):
         """Returns a full description of the rules of this ruleset."""
-        str = f"""Royal Game of Ur
-================
+        str = f"""ROYAL GAME OF UR
+
 An ancient game for 2 players
 
 Move each of your stones around the board from the start to the end, and remove
@@ -143,7 +144,7 @@ If you move a stone onto a rosette, you get another turn straight away.
 A stone that lies on a rosette is "safe": other stones cannot land on it.
 """
             
-        return str
+        return '\n\n'.join([fill(s, width=80) for s in str.split('\n\n')])
 
     def _describe_rolls(self):
         """Describe how the dice rolls correspond to movement.
@@ -168,13 +169,14 @@ A stone that lies on a rosette is "safe": other stones cannot land on it.
             s = "according to the following rule:\n" + '; '.join(moves) + "."
 
         # Moves that get you an extra turn
-        extra = self.extra_turn_moves()
+        extra = [str(i) for i in range(len(rv))
+                 if rv[i] in self.extra_turn_moves()]
         if extra != []:
-            s += "  If you roll a "
+            s += "  If you rolled a "
             if len(extra) > 2:
-                s += ", ".join(extra[:-2])
+                s += ", ".join(extra[:-2]) + ', '
             if len(extra) > 0:
-                s += " or ".join(extra[-2:-1])  # TODO: broken
+                s += " or ".join(extra[-2:])  # TODO: broken
             s += ", you get another turn!"
 
         return s
