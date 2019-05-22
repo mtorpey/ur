@@ -4,6 +4,7 @@ from gamestate import GameState
 from tkinter import Tk, Canvas, Frame, Button, BOTH, TOP, NW, SE
 from tkinter import IntVar, Radiobutton, Label, TclError
 from random import uniform
+from numpy import sign
 
 
 class UrUI(Frame):
@@ -29,9 +30,12 @@ class UrUI(Frame):
         self._goal_row, self._goal_col = [2, 0], [5, 5]
 
         self._print_string = ""
+        self._opts_window = None
+        self._showing_path = False
 
         self.__initUI()
         parent.geometry("%dx%d" % (self._width, self._height))
+        parent.protocol("WM_DELETE_WINDOW", self.on_closing)
 
         self._delay = 1000
 
@@ -41,6 +45,11 @@ class UrUI(Frame):
         self._initAI()
 
         print(self._game_state._ruleset.rules_explanation())
+
+    def on_closing(self):
+        if self._opts_window is not None:
+            self._opts_window.destroy()
+        self._parent.destroy()
 
     def __initUI(self):
         self._parent.title("Royal Game of Ur")
@@ -106,6 +115,7 @@ class UrUI(Frame):
 
     def __draw_board(self):
         self.canvas.delete("board")
+        self.canvas.delete("path")
         w = self._line_width
         line = "black"
         fill = "dark khaki"
@@ -123,6 +133,8 @@ class UrUI(Frame):
                                                  tags="board")
                     if self._game_state.is_rosette(row, col):
                         self.__draw_rosette(x0+w/2, y0+w/2, x1-w/2, y1-w/2)
+        if self._showing_path:
+            self.__draw_path()
 
     def __draw_rosette(self, x0, y0, x1, y1):
         col1 = "dark red"
@@ -359,6 +371,55 @@ class UrUI(Frame):
                                   player,
                                   - self._side * (i-nr_stones/2.0) / 16)
 
+    def __draw_path(self):
+        self.canvas.delete("path")
+        ruleset = self._game_state._ruleset
+        player = 0
+        w = self._side / 15
+        col = "white"
+
+        # path on the grid
+        gpath = []
+        gpath.append((self._stock_col[player], self._stock_row[player]))
+        for i in range(ruleset.path_length()):
+            gx = ruleset.path_to_col(player, i+1)
+            gy = ruleset.path_to_row(player, i+1)
+            gpath.append((gx, gy))
+        gpath.append((self._goal_col[player], self._goal_row[player]))
+
+        # path on the canvas
+        path = []
+        for gx, gy in gpath:
+            xc = self._margin + self._side * (gx+1/2) + self._x_indent
+            yc = self._margin + self._side * (gy+1/2)
+            path.append((xc, yc))
+
+        for opt in [{"col": "black", "w": self._side/8},
+                    {"col": "white", "w": self._side/15}]:
+            col = opt["col"]
+            w = opt["w"]
+            # create_line
+            args = []
+            for i in range(len(path)):
+                x, y = path[i]
+                args.append(x)
+                args.append(y)
+            self.canvas.create_line(args, width=w, fill=col, tags="path")
+
+            # arrowheads
+            d = self._side/8 + (w/2)/sqrt(2)
+            for i in range(len(path)-1):
+                x0, y0 = path[i]
+                x1, y1 = path[i+1]
+                xc = (x1*6 + x0*4) / 10
+                yc = (y1*6 + y0*4) / 10
+                xl = xc - d * sign(x1 - x0) - d * sign(y1 - y0)
+                yl = yc - d * sign(y1 - y0) - d * sign(x1 - x0)
+                xr = xc - d * sign(x1 - x0) + d * sign(y1 - y0)
+                yr = yc - d * sign(y1 - y0) + d * sign(x1 - x0)
+                self.canvas.create_line(xl, yl, xc, yc, xr, yr,
+                                        width=w, fill=col, tags="path")
+
     def __cell_clicked(self, event):
         if (self._game_state.is_game_finished() or
             self._ai_players[self._game_state.get_current_player()] or
@@ -499,10 +560,9 @@ class UrUI(Frame):
                                  borderwidth=self._line_width / 2)
 
     def __opts_button_clicked(self):
-        try:
-            self._opts_window.size()
-            # opts window already exists
-        except(AttributeError, TclError):
+        self._showing_path = True
+        self.__draw_path()
+        if self._opts_window is None:
             # Make new opts window
             self._opts_window = Tk()
             OptsUI(self._opts_window, self)
@@ -557,6 +617,7 @@ class OptsUI(Frame):
         self._width = 300
         self._height = 300
         parent.geometry("%dx%d" % (self._width, self._height))
+        parent.protocol("WM_DELETE_WINDOW", self.on_closing)
 
     def __initUI(self):
         self._parent.title("Options")
@@ -585,6 +646,11 @@ class OptsUI(Frame):
                     command=self._urui._new_game)
         ng.grid(row=3, column=0, sticky=NW)
 
+    def on_closing(self):
+        self._urui._showing_path = False
+        self._urui.canvas.delete("path")
+        self._urui._opts_window = None
+        self._parent.destroy()
 
     def _update_options(self):
         self._urui._nrplayers = self._nrplayers.get()
