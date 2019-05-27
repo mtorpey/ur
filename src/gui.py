@@ -1,8 +1,10 @@
 from math import sqrt, pi, sin, cos
 from ai import AIPlayer
 from gamestate import GameState
-from tkinter import Tk, Canvas, Frame, Button, BOTH, TOP, NW, SE
+from tkinter import Tk, Canvas, Frame, Button, BOTH
 from tkinter import IntVar, Radiobutton, Label, TclError
+from tkinter import Text, Scrollbar, END, WORD
+from tkinter import TOP, LEFT, RIGHT, NW, SE, Y
 from random import uniform
 from numpy import sign
 
@@ -31,6 +33,7 @@ class UrUI(Frame):
 
         self._print_string = ""
         self._opts_window = None
+        self._rules_window = None
         self._showing_path = False
 
         self._nrplayers = 2
@@ -41,8 +44,6 @@ class UrUI(Frame):
         parent.protocol("WM_DELETE_WINDOW", self.on_closing)
 
         self._delay = 1000
-
-        print(self._game_state._ruleset.rules_explanation())
 
     def on_closing(self):
         if self._opts_window is not None:
@@ -87,7 +88,7 @@ class UrUI(Frame):
                                     height=2,
                                     width=10,
                                     borderwidth=self._line_width / 2,
-                                    command=self.__opts_button_clicked)
+                                    command=self.__rules_button_clicked)
         self._rules_button.grid(row=1, column=3, sticky=SE)
 
         self.__draw_game()
@@ -573,13 +574,20 @@ class UrUI(Frame):
                                  borderwidth=self._line_width / 2)
 
     def __opts_button_clicked(self):
-        self._showing_path = True
-        self.__draw_game()
         if self._opts_window is None:
             # Make new opts window
             self._opts_window = Tk()
             OptsUI(self._opts_window, self)
             self._opts_window.mainloop()
+
+    def __rules_button_clicked(self):
+        self._showing_path = True
+        self.__draw_game()
+        if self._rules_window is None:
+            # Make new rules window
+            self._rules_window = Tk()
+            RulesUI(self._rules_window, self, self._game_state._ruleset)
+            self._rules_window.mainloop()
 
     def __roll_button_clicked(self):
         if (self._game_state.is_game_finished() or
@@ -660,9 +668,48 @@ class OptsUI(Frame):
         ng.grid(row=3, column=0, sticky=NW)
 
     def on_closing(self):
+        self._urui._opts_window = None
+        self._parent.destroy()
+
+    def _update_options(self):
+        self._urui._nrplayers = self._nrplayers.get()
+        self._urui._initAI()
+
+    def __window_resized(self, event):
+        # Do nothing for now
+        pass
+
+    def show(self):
+        print(self._nrplayers.get())
+
+
+class RulesUI(Frame):
+    def __init__(self, parent, urui, ruleset):
+        self._parent = parent
+        self._urui = urui
+        Frame.__init__(self, parent)
+        self.__initUI(ruleset)
+        parent.protocol("WM_DELETE_WINDOW", self.on_closing)
+
+    def __initUI(self, ruleset):
+        self._parent.title("Rules")
+        self.pack(fill=BOTH, expand=1)
+        self.bind("<Configure>", self.__window_resized)
+
+        rules = ruleset.rules_explanation()
+
+        t = Text(self, height=30, width=40, font=('Arial', 14), wrap=WORD)
+        s = Scrollbar(self)
+        t.pack(side=LEFT, fill=Y)
+        s.pack(side=RIGHT, fill=Y)
+        t.insert(END, rules)
+        s.config(command=t.yview)
+        t.config(yscrollcommand=s.set)
+
+    def on_closing(self):
         self._urui._showing_path = False
         self._urui.canvas.delete("path")
-        self._urui._opts_window = None
+        self._urui._rules_window = None
         self._parent.destroy()
 
     def _update_options(self):

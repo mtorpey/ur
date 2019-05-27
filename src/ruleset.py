@@ -144,7 +144,7 @@ If you move a stone onto a rosette, you get another turn straight away.
 A stone that lies on a rosette is "safe": other stones cannot land on it.
 """
 
-        return '\n\n'.join([fill(s, width=80) for s in str.split('\n\n')])
+        return '\n\n'.join([fill(s, width=10000) for s in str.split('\n\n')])
 
     def _describe_rolls(self):
         """Describe how the dice rolls correspond to movement.
