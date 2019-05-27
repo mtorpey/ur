@@ -574,6 +574,8 @@ class UrUI(Frame):
                                  borderwidth=self._line_width / 2)
         self._opts_button.config(font=("Arial", int(self._margin)),
                                  borderwidth=self._line_width / 2)
+        self._rules_button.config(font=("Arial", int(self._margin)),
+                                  borderwidth=self._line_width / 2)
 
     def __opts_button_clicked(self):
         if self._opts_ui is not None:
