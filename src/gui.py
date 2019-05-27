@@ -33,16 +33,14 @@ class UrUI(Frame):
         self._opts_window = None
         self._showing_path = False
 
+        self._nrplayers = 2
+        self._initAI()
+
         self.__initUI()
         parent.geometry("%dx%d" % (self._width, self._height))
         parent.protocol("WM_DELETE_WINDOW", self.on_closing)
 
         self._delay = 1000
-
-        self._nrplayers = 2
-
-        # Setup AI players
-        self._initAI()
 
         print(self._game_state._ruleset.rules_explanation())
 
@@ -63,7 +61,7 @@ class UrUI(Frame):
 
         self.canvas.grid_rowconfigure(0, weight=1)
         self.canvas.grid_columnconfigure(0, weight=1)
-        self.canvas.grid_columnconfigure(3, weight=1)
+        self.canvas.grid_columnconfigure(4, weight=1)
 
         self._roll_button = Button(self.canvas,
                                    text="Roll",
@@ -83,7 +81,15 @@ class UrUI(Frame):
                                    command=self.__opts_button_clicked)
         self._opts_button.grid(row=1, column=2, sticky=SE)
 
-        self.__draw_board()
+        self._rules_button = Button(self.canvas,
+                                    text="Rules",
+                                    font=("Arial", int(self._margin)),
+                                    height=2,
+                                    width=10,
+                                    borderwidth=self._line_width / 2,
+                                    command=self.__opts_button_clicked)
+        self._rules_button.grid(row=1, column=3, sticky=SE)
+
         self.__draw_game()
 
         self.bind("<Configure>", self.__window_resized)
@@ -109,9 +115,7 @@ class UrUI(Frame):
 
     def _new_game(self):
         self._game_state = GameState(self._ruleset)
-        self.__draw_board()
         self.__draw_game()
-        self.__draw_highlights()
 
     def __draw_board(self):
         self.canvas.delete("board")
@@ -352,6 +356,9 @@ class UrUI(Frame):
                                 tags="stones")
 
     def __draw_game(self):
+        self.__draw_board()
+        self.__draw_highlights()
+
         self.canvas.delete("stones")
 
         # Stones on the board
@@ -398,6 +405,14 @@ class UrUI(Frame):
                     {"col": "white", "w": self._side/15}]:
             col = opt["col"]
             w = opt["w"]
+
+            # start and end
+            for i in [0, -1]:
+                xc, yc = path[i]
+                rad = w/2 + self._side / 15
+                self.canvas.create_oval(xc-rad, yc-rad, xc+rad, yc+rad,
+                                        width=0, fill=col, tags="path")
+
             # create_line
             args = []
             for i in range(len(path)):
@@ -548,9 +563,7 @@ class UrUI(Frame):
                         self._side * self._game_state.get_height())
         self._x_indent = (event.width - self._width) / 2
         self._line_width = self._side / 20
-        self.__draw_board()
         self.__draw_game()
-        self.__draw_highlights()
         if self._has_rolled:
             self.__draw_dice()
         self.__print()
@@ -561,7 +574,7 @@ class UrUI(Frame):
 
     def __opts_button_clicked(self):
         self._showing_path = True
-        self.__draw_path()
+        self.__draw_game()
         if self._opts_window is None:
             # Make new opts window
             self._opts_window = Tk()
