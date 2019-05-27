@@ -32,8 +32,8 @@ class UrUI(Frame):
         self._goal_row, self._goal_col = [2, 0], [5, 5]
 
         self._print_string = ""
-        self._opts_window = None
-        self._rules_window = None
+        self._opts_ui = None
+        self._rules_ui = None
         self._showing_path = False
 
         self._nrplayers = 2
@@ -46,8 +46,10 @@ class UrUI(Frame):
         self._delay = 1000
 
     def on_closing(self):
-        if self._opts_window is not None:
-            self._opts_window.destroy()
+        if self._opts_ui is not None:
+            self._opts_ui.on_closing()
+        if self._rules_ui is not None:
+            self._rules_ui.on_closing()
         self._parent.destroy()
 
     def __initUI(self):
@@ -574,20 +576,25 @@ class UrUI(Frame):
                                  borderwidth=self._line_width / 2)
 
     def __opts_button_clicked(self):
-        if self._opts_window is None:
-            # Make new opts window
-            self._opts_window = Tk()
-            OptsUI(self._opts_window, self)
-            self._opts_window.mainloop()
+        if self._opts_ui is not None:
+            self._opts_ui.on_closing()
+
+        # Make new opts window
+        opts_window = Tk()
+        self._opts_ui = OptsUI(opts_window, self)
+        opts_window.mainloop()
 
     def __rules_button_clicked(self):
+        if self._rules_ui is not None:
+            self._rules_ui.on_closing()
+
         self._showing_path = True
         self.__draw_game()
-        if self._rules_window is None:
-            # Make new rules window
-            self._rules_window = Tk()
-            RulesUI(self._rules_window, self, self._game_state._ruleset)
-            self._rules_window.mainloop()
+
+        # Make new rules window
+        rules_window = Tk()
+        self._rules_ui = RulesUI(rules_window, self, self._game_state._ruleset)
+        rules_window.mainloop()
 
     def __roll_button_clicked(self):
         if (self._game_state.is_game_finished() or
@@ -668,7 +675,7 @@ class OptsUI(Frame):
         ng.grid(row=3, column=0, sticky=NW)
 
     def on_closing(self):
-        self._urui._opts_window = None
+        self._urui._opts_ui = None
         self._parent.destroy()
 
     def _update_options(self):
@@ -709,7 +716,7 @@ class RulesUI(Frame):
     def on_closing(self):
         self._urui._showing_path = False
         self._urui.canvas.delete("path")
-        self._urui._rules_window = None
+        self._urui._rules_ui = None
         self._parent.destroy()
 
     def _update_options(self):
