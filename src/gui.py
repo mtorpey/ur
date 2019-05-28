@@ -119,8 +119,13 @@ class UrUI(Frame):
 
     def _new_game(self):
         self._game_state = GameState(self._ruleset)
+        self._has_rolled = False
         self.__draw_game()
+        self.canvas.delete("dice")
         self._initAI()
+        self._roll_button.config(text="Roll",
+                                 command=self.__roll_button_clicked)
+        self.__print("")
 
     def __draw_board(self):
         self.canvas.delete("board")
@@ -501,6 +506,8 @@ class UrUI(Frame):
             self.__print(". . .")
             self.after(self._delay, self.__roll)
         self.__draw_highlights()
+        if self._game_state.is_game_finished():
+            self.__roll()
 
     def __ai_play(self):
         player = self._game_state.get_current_player()
@@ -612,6 +619,8 @@ class UrUI(Frame):
         if self._game_state.is_game_finished():
             winner = self._player_descriptions[self._game_state.get_winner()]
             self.__print("Game over! " + winner + " wins!")
+            self._roll_button.config(text="New game",
+                                     command=self._new_game)
             return
 
         player = self._game_state.get_current_player()
