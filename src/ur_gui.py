@@ -1,14 +1,15 @@
 import sys
 from tkinter import Tk
 
-from gamestate import *
-from gui import *
+from gui import UrUI
+from ruleset import DEFAULT_RULESET
+
+main_window = Tk()
 
 if len(sys.argv) > 1:
     ruleset = sys.argv[1]
 else:
-    ruleset = None
+    ruleset = DEFAULT_RULESET
 
-main_window = Tk()
 UrUI(main_window, ruleset)
 main_window.mainloop()

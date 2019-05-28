@@ -1,10 +1,11 @@
 from math import sqrt, pi, sin, cos
 from ai import AIPlayer
 from gamestate import GameState
+from ruleset import DEFAULT_RULESET, ALL_RULESETS, RULESET_DIR
 from tkinter import Tk, Canvas, Frame, Button, BOTH
-from tkinter import IntVar, Radiobutton, Label, TclError
+from tkinter import IntVar, StringVar, OptionMenu, Radiobutton, Label, TclError
 from tkinter import Text, Scrollbar, END, WORD
-from tkinter import TOP, LEFT, RIGHT, NW, SE, Y
+from tkinter import TOP, LEFT, RIGHT, NW, S, Y
 from random import uniform
 from numpy import sign
 
@@ -73,7 +74,7 @@ class UrUI(Frame):
                                    width=10,
                                    borderwidth=self._line_width / 2,
                                    command=self.__roll_button_clicked)
-        self._roll_button.grid(row=1, column=1, sticky=SE)
+        self._roll_button.grid(row=1, column=1, sticky=S)
 
         self._opts_button = Button(self.canvas,
                                    text="Options",
@@ -82,7 +83,7 @@ class UrUI(Frame):
                                    width=10,
                                    borderwidth=self._line_width / 2,
                                    command=self.__opts_button_clicked)
-        self._opts_button.grid(row=1, column=2, sticky=SE)
+        self._opts_button.grid(row=1, column=2, sticky=S)
 
         self._rules_button = Button(self.canvas,
                                     text="Rules",
@@ -91,7 +92,7 @@ class UrUI(Frame):
                                     width=10,
                                     borderwidth=self._line_width / 2,
                                     command=self.__rules_button_clicked)
-        self._rules_button.grid(row=1, column=3, sticky=SE)
+        self._rules_button.grid(row=1, column=3, sticky=S)
 
         self.__draw_game()
 
@@ -119,6 +120,7 @@ class UrUI(Frame):
     def _new_game(self):
         self._game_state = GameState(self._ruleset)
         self.__draw_game()
+        self._initAI()
 
     def __draw_board(self):
         self.canvas.delete("board")
@@ -644,9 +646,9 @@ class OptsUI(Frame):
         self._urui = urui
         Frame.__init__(self, parent)
         self.__initUI()
-        self._width = 300
-        self._height = 300
-        parent.geometry("%dx%d" % (self._width, self._height))
+        #self._width = 300
+        #self._height = 300
+        #parent.geometry("%dx%d" % (self._width, self._height))
         parent.protocol("WM_DELETE_WINDOW", self.on_closing)
 
     def __initUI(self):
@@ -668,13 +670,29 @@ class OptsUI(Frame):
                              value=i)
             rb.grid(row=i, column=0, sticky=NW)
 
+        # Rulesets
+        ruleset_var = StringVar(self)
+        choices = ALL_RULESETS
+        ruleset_name = self._urui._ruleset.split('/')[-1]
+        ruleset_var.set(ruleset_name)  # set the default option
+        popupMenu = OptionMenu(self, ruleset_var, *choices)
+        Label(self, text="Ruleset").grid(row=3, column=0)
+        popupMenu.grid(row=4, column=0)
+
+        def change_dropdown(*args):
+            ruleset = RULESET_DIR + '/' + ruleset_var.get()
+            print(ruleset)
+            self._urui._ruleset = ruleset
+
+        ruleset_var.trace('w', change_dropdown)
+
         # New game button
         ng = Button(self,
                     text="New game",
                     height=2,
                     width=10,
                     command=self._urui._new_game)
-        ng.grid(row=3, column=0, sticky=NW)
+        ng.grid(row=5, column=0, sticky=S)
 
     def on_closing(self):
         self._urui._opts_ui = None

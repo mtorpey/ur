@@ -3,28 +3,29 @@ import re
 import sys
 
 from os.path import dirname, isfile
+from os import listdir
 from textwrap import fill
 
-DEFAULT_RULESET_FILE = (dirname(sys.argv[0]) +
-                        "/../rulesets/default.ruleset")
+RULESET_DIR = dirname(sys.argv[0]) + "/../rulesets"
+DEFAULT_RULESET = RULESET_DIR + "/default.ruleset"
+ALL_RULESETS = listdir(RULESET_DIR)
 
 
 class RuleSet:
     class BadRuleSetError(Exception):
         pass
 
-    def __init__(self, filename=None):
+    def __init__(self, filename=DEFAULT_RULESET):
         parser = configparser.RawConfigParser()
 
         # Get the defaults (should include every option)
-        parser.read(DEFAULT_RULESET_FILE)
+        parser.read(DEFAULT_RULESET)
 
         try:
             # Overwrite any specified options
-            if filename is not None and not isfile(filename):
+            if not isfile(filename):
                 raise IOError
-            if filename:
-                parser.read(filename)
+            parser.read(filename)
 
             # Read the options
             self._nr_stones = parser.getint("Rules", "nr_stones")
