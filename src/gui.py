@@ -7,8 +7,9 @@ from tkinter import IntVar, StringVar, OptionMenu, Radiobutton, Label, TclError
 from tkinter import Text, Scrollbar, END, WORD
 from tkinter import TOP, LEFT, RIGHT, NW, S, Y
 from random import uniform
-from numpy import sign
 
+def sign(x):
+   return 1 if x>0 else 0 if x == 0 else -1
 
 class UrUI(Frame):
     def __init__(self, parent, ruleset):
