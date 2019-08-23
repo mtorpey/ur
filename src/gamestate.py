@@ -1,5 +1,6 @@
 from ruleset import *
 from random import randint
+from copy import deepcopy
 
 
 class IllegalMoveError(Exception):
@@ -211,11 +212,27 @@ class GameState:
             self.__roll()
         return self._last_roll
 
+    def force_current_roll(self, roll):
+        # Only to be used by AI module
+        forced = deepcopy(self)
+        forced.__roll()
+        forced._last_roll = roll
+        return forced
+
     def get_current_roll_value(self):
-        return self._ruleset.roll_value(self.get_current_roll())
+        return self.get_roll_value(self.get_current_roll())
+
+    def get_roll_value(self, roll):
+        return self._ruleset.roll_value(roll)
+
+    def get_nr_dice(self):
+        return self._ruleset.nr_dice()
 
     def get_die_values(self):
         return self._die_values
+
+    def get_nr_stones(self):
+        return self._ruleset.nr_stones()
 
     def send_move(self, path_pos):
         if not (path_pos is None or type(path_pos) is int):
