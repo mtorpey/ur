@@ -634,7 +634,7 @@ class UrUI(Frame):
 
         if self._ai_players[player]:
             self.__draw_game()
-            self.after(self._delay / 10, self.__ai_play)
+            self.after(self._delay // 10, self.__ai_play)
         elif val == 0 or not self._game_state.get_legal_moves():
             self.after(self._delay, self.__make_move, None)
 
