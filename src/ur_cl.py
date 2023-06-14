@@ -109,10 +109,10 @@ def print_board(game_state):
     lines[1][22] = str(game_state.get_home(1))
 
     # Print the board
-    print ""
+    print("")
     for line in lines:
-        print "".join(line)
-    print ""
+        print("".join(line))
+    print("")
 
 
 if len(sys.argv) > 1:
@@ -123,15 +123,15 @@ else:
 try:
     game_state = GameState(ruleset)
 except IOError:
-    print "File not found: " + ruleset
+    print("File not found: " + ruleset)
     sys.exit()
 except RuleSet.BadRuleSetError:
-    print "Bad ruleset: " + ruleset
+    print("Bad ruleset: " + ruleset)
     sys.exit()
 
 nr_players = None
 while nr_players not in [0, 1, 2]:
-    print "How many players? [0/1/2]:"
+    print("How many players? [0/1/2]:")
     line = sys.stdin.readline().rstrip()
     if line in ["q", "x", "quit", "exit"]:
         sys.exit()
@@ -162,7 +162,7 @@ while not game_state.is_game_finished():
         # AI turn
         sleep(ai_sleep)
         x = ai_players[player_no].get_move(game_state)
-        print descriptions[player_no] + " chooses " + str(x) + "..."
+        print(descriptions[player_no] + " chooses " + str(x) + "...")
         game_state.send_move(x)
     else:
         try:
@@ -177,9 +177,9 @@ while not game_state.is_game_finished():
                 x = int(line)
             game_state.send_move(x)
         except ValueError:
-            print "Not a valid number."
+            print("Not a valid number.")
         except IllegalMoveError:
-            print "Illegal move."
+            print("Illegal move.")
 
 print_board(game_state)
-print descriptions[game_state.get_winner()] + " WINS!"
+print(descriptions[game_state.get_winner()] + " WINS!")

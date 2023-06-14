@@ -16,6 +16,9 @@ class RuleSet:
         pass
 
     def __init__(self, filename=DEFAULT_RULESET):
+        if filename is None:
+            filename = DEFAULT_RULESET
+
         parser = configparser.RawConfigParser()
 
         # Get the defaults (should include every option)
@@ -53,7 +56,7 @@ class RuleSet:
             elif len(self._path_to_row) != len(self._path_to_col):
                 raise self.BadRuleSetError
 
-        except ConfigParser.Error:
+        except configparser.Error:
             raise self.BadRuleSetError
         except ValueError:
             raise self.BadRuleSetError
