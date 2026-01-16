@@ -42,6 +42,12 @@ class AIPlayer:
             progress = [state.get_home(p) * state.get_path_length() + sum(state.get_stones(p)) for p in [0,1]]
             pips = [start_pips - progress[p] for p in [0,1]]
 
+            # check for a player having already won
+            if pips[0] <= 0:
+                return 0
+            elif pips[1] <= 0:
+                return 1
+
             # advantage for current player
             exp_roll = sum([state.get_roll_value(i) * binom(nr_dice, i) for i in range(nr_dice + 1)]) / 2**nr_dice
             pips[state.get_current_player()] -= exp_roll / 2
