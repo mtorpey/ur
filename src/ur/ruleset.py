@@ -12,9 +12,6 @@ ALL_RULESETS = listdir(RULESET_DIR)
 
 
 class RuleSet:
-    class BadRuleSetError(Exception):
-        pass
-
     def __init__(self, filename=DEFAULT_RULESET):
         if filename is None:
             filename = DEFAULT_RULESET
@@ -184,6 +181,10 @@ A stone that lies on a rosette is "safe": other stones cannot land on it.
             s += ", you get another turn!"
 
         return s
+
+
+class BadRuleSetError(Exception):
+    pass
 
 
 def comma_separated_ints(string):

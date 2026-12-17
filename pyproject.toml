@@ -1,13 +1,22 @@
 [project]
 name = "ur"
 version = "0.1.0"
-description = "Add your description here"
+description = "Ancient 2-player board game with CLI and GUI"
 readme = "README.md"
 authors = [
     { name = "Michael Young", email = "mct25@st-andrews.ac.uk" }
 ]
 requires-python = ">=3.14"
 dependencies = []
+classifiers = [
+    "Intended Audience :: End Users/Desktop",
+    "License :: OSI Approved :: GNU General Public License v3 (GPLv3)",
+    "Natural Language :: English",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Topic :: Games/Entertainment :: Board Games",
+    #"Typing :: Typed",
+]
 
 [project.scripts]
 ur = "ur.cli:main"

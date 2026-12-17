@@ -1,8 +1,9 @@
 import sys
-
-from gamestate import *
-from ai import AIPlayer
 from time import sleep
+
+from ur import ruleset
+from ur.ai import AIPlayer
+from ur.gamestate import *
 
 ai_sleep = 1.0
 stone_symbols = ['O', 'X']
@@ -126,7 +127,7 @@ def main():
     except IOError:
         print("File not found: " + ruleset)
         sys.exit()
-    except RuleSet.BadRuleSetError:
+    except ruleset.BadRuleSetError:
         print("Bad ruleset: " + ruleset)
         sys.exit()
 
