@@ -1,3 +1,5 @@
+import sys
+
 from math import sqrt, pi, sin, cos
 from ai import AIPlayer
 from gamestate import GameState
@@ -760,3 +762,14 @@ class RulesUI(Frame):
 
     def show(self):
         print(self._nrplayers.get())
+
+def main():
+   main_window = Tk()
+
+   if len(sys.argv) > 1:
+      ruleset = sys.argv[1]
+   else:
+      ruleset = DEFAULT_RULESET
+
+   UrUI(main_window, ruleset)
+   main_window.mainloop()
