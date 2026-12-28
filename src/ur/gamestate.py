@@ -1,4 +1,4 @@
-from ruleset import *
+from .ruleset import *
 from random import randint
 from copy import deepcopy
 

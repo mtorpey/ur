@@ -1,20 +1,30 @@
 import configparser
+from importlib import resources
 import re
 import sys
+from pathlib import Path
 
-from os.path import dirname, isfile
-from os import listdir
 from textwrap import fill
 
-RULESET_DIR = dirname(sys.argv[0]) + "/../rulesets"
-DEFAULT_RULESET = RULESET_DIR + "/default.ruleset"
-ALL_RULESETS = listdir(RULESET_DIR)
-
+RULESETS_DIR = resources.files() / "rulesets"
+DEFAULT_RULESET = RULESETS_DIR / "default.ruleset"
+RULESETS = list(RULESETS_DIR.iterdir())
 
 class RuleSet:
-    def __init__(self, filename=DEFAULT_RULESET):
+    def __init__(self, filename=None):
         if filename is None:
-            filename = DEFAULT_RULESET
+            path = DEFAULT_RULESET
+        else:
+            # Be generous with accepting filename format: literal path, or provided in package
+            paths = [p for p in [
+                Path(filename),
+                RULESETS_DIR / filename,
+                RULESETS_DIR / (filename + ".ruleset")
+            ] if p.is_file()]
+            if len(paths) == 0:
+                raise FileNotFoundError
+            else:
+                path = paths[0]
 
         parser = configparser.RawConfigParser()
 
@@ -23,9 +33,7 @@ class RuleSet:
 
         try:
             # Overwrite any specified options
-            if not isfile(filename):
-                raise IOError
-            parser.read(filename)
+            parser.read(path)
 
             # Read the options
             self._nr_stones = parser.getint("Rules", "nr_stones")
