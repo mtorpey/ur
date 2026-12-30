@@ -1,3 +1,4 @@
+import math
 from random import choice
 from copy import deepcopy
 
@@ -49,7 +50,7 @@ class AIPlayer:
                 return 1
 
             # advantage for current player
-            exp_roll = sum([state.get_roll_value(i) * binom(nr_dice, i) for i in range(nr_dice + 1)]) / 2**nr_dice
+            exp_roll = sum([state.get_roll_value(i) * math.comb(nr_dice, i) for i in range(nr_dice + 1)]) / 2**nr_dice
             pips[state.get_current_player()] -= exp_roll / 2
 
             if pips[0] < pips[1]:  # P0 winning
@@ -63,15 +64,5 @@ class AIPlayer:
         for roll in range(nr_dice + 1):
             try_state = state.force_current_roll(roll)
             value = self.get_best_move_and_value(try_state, depth=depth-1)[1]
-            total += value * binom(nr_dice, roll)
+            total += value * math.comb(nr_dice, roll)
         return total / 2**nr_dice
-
-
-def binom(n, r):
-    """Number of ways of choosing r items from a set of size n"""
-    product = 1
-    for x in range(n, n - r, -1):  # n(n-1)...(n-r+1)
-        product *= x
-    for x in range(r, 0, -1):      # / r!
-        product //= x
-    return product
