@@ -1,9 +1,9 @@
 import sys
 
 from math import sqrt, pi, sin, cos
-from ai import AIPlayer
-from gamestate import GameState
-from ruleset import DEFAULT_RULESET, ALL_RULESETS, RULESET_DIR
+from ur.ai import AIPlayer
+from ur.gamestate import GameState
+from ur.ruleset import DEFAULT_RULESET, RULESETS, RULESETS_DIR
 from tkinter import Tk, Canvas, Frame, Button, BOTH
 from tkinter import IntVar, StringVar, OptionMenu, Radiobutton, Label, TclError
 from tkinter import Text, Scrollbar, END, WORD
@@ -685,8 +685,8 @@ class OptsUI(Frame):
 
         # Rulesets
         ruleset_var = StringVar(self)
-        choices = ALL_RULESETS
-        ruleset_name = self._urui._ruleset.split('/')[-1]
+        choices = RULESETS
+        ruleset_name = self._urui._ruleset.split('/')[-1] # TODO: get name from ruleset module
         ruleset_var.set(ruleset_name)  # set the default option
         popupMenu = OptionMenu(self, ruleset_var, *choices)
         Label(self, text="Ruleset").grid(row=3, column=0)
@@ -769,7 +769,7 @@ def main():
    if len(sys.argv) > 1:
       ruleset = sys.argv[1]
    else:
-      ruleset = DEFAULT_RULESET
+      ruleset = None
 
    UrUI(main_window, ruleset)
    main_window.mainloop()
