@@ -1,7 +1,7 @@
 import sys
 from time import sleep
 
-from ur import ruleset
+from ur import rulesets
 from ur.ai import AIPlayer
 from ur.gamestate import *
 
@@ -118,16 +118,16 @@ def print_board(game_state):
 
 def main():
     if len(sys.argv) > 1:
-        ruleset = sys.argv[1]
+        ruleset = rulesets.from_filename(sys.argv[1])
     else:
-        ruleset = None
+        ruleset = rulesets.default_ruleset()
     
     try:
         game_state = GameState(ruleset)
     except IOError:
         print("File not found: " + ruleset)
         sys.exit()
-    except ruleset.BadRuleSetError:
+    except rulesets.BadRuleSetError:
         print("Bad ruleset: " + ruleset)
         sys.exit()
 

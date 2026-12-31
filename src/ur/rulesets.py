@@ -1,39 +1,30 @@
 import configparser
+from collections.abc import Iterable
 from importlib import resources
 import re
 import sys
+import textwrap
 from pathlib import Path
-
-from textwrap import fill
+from importlib.resources.abc import Traversable
 
 RULESETS_DIR = resources.files() / "rulesets"
 DEFAULT_RULESET = RULESETS_DIR / "default.ruleset"
-RULESETS = list(RULESETS_DIR.iterdir())
 
 class RuleSet:
-    def __init__(self, filename=None):
-        if filename is None:
-            path = DEFAULT_RULESET
-        else:
-            # Be generous with accepting filename format: literal path, or provided in package
-            paths = [p for p in [
-                Path(filename),
-                RULESETS_DIR / filename,
-                RULESETS_DIR / (filename + ".ruleset")
-            ] if p.is_file()]
-            if len(paths) == 0:
-                raise FileNotFoundError
-            else:
-                path = paths[0]
-
-        parser = configparser.RawConfigParser()
+    def __init__(self, path: Traversable):
+        parser = configparser.ConfigParser()
 
         # Get the defaults (should include every option)
-        parser.read(DEFAULT_RULESET)
+        parser.read_string(DEFAULT_RULESET.read_text())
 
         try:
             # Overwrite any specified options
-            parser.read(path)
+            parser.read_string(path.read_text())
+
+            # Read the metadata
+            self.name = parser.get("Main", "name")
+            self._description = parser.get("Main", "description")
+            self._url = parser.get("Main", "url")
 
             # Read the options
             self._nr_stones = parser.getint("Rules", "nr_stones")
@@ -57,14 +48,14 @@ class RuleSet:
 
             # Sanity-check the options
             if len(self._roll_values) != self._nr_dice + 1:
-                raise self.BadRuleSetError
+                raise BadRuleSetError
             elif len(self._path_to_row) != len(self._path_to_col):
-                raise self.BadRuleSetError
+                raise BadRuleSetError
 
         except configparser.Error:
-            raise self.BadRuleSetError
+            raise BadRuleSetError
         except ValueError:
-            raise self.BadRuleSetError
+            raise BadRuleSetError
 
     def nr_stones(self):
         return self._nr_stones
@@ -153,7 +144,7 @@ If you move a stone onto a rosette, you get another turn straight away.
 A stone that lies on a rosette is "safe": other stones cannot land on it.
 """
 
-        return '\n\n'.join([fill(s, width=10000) for s in str.split('\n\n')])
+        return '\n\n'.join([textwrap.fill(s, width=10000) for s in str.split('\n\n')])
 
     def _describe_rolls(self):
         """Describe how the dice rolls correspond to movement.
@@ -199,3 +190,31 @@ def comma_separated_ints(string):
     if string == "None":
         return []
     return [int(x) for x in filter(None, re.split("[,\\s;]", string))]
+
+
+# TODO: cache
+def builtin_rulesets() -> dict[str, RuleSet]:
+    builtin_rulesets = [RuleSet(path) for path in RULESETS_DIR.iterdir()]
+    return {r.name: r for r in builtin_rulesets}
+
+def builtin_ruleset_names() -> Iterable[str]:
+    return builtin_rulesets().keys()
+
+def builtin_ruleset_by_name(name: str) -> RuleSet:
+    return builtin_rulesets()[name]
+
+def default_ruleset() -> RuleSet:
+    return builtin_ruleset_by_name("Default")
+
+def from_filename(filename: str) -> RuleSet:
+    # Be generous with accepting filename format: literal path, or provided in package
+    paths = [p for p in [
+        Path(filename),
+        RULESETS_DIR / filename,
+        RULESETS_DIR / (filename + ".ruleset")
+    ] if p.is_file()]
+    if len(paths) == 0:
+        raise FileNotFoundError
+    else:
+        path = paths[0]
+    return RuleSet(path)

@@ -1,5 +1,8 @@
-# J Masters' ruleset, from Masters Traditional Games, as described here:
-# https://www.mastersofgames.com/rules/royal-ur-rules.htm
+[Main]
+name = J Masters
+description = J Masters' ruleset, from Masters Traditional Games
+url = https://www.mastersofgames.com/rules/royal-ur-rules.htm
+
 [Rules]
 
 # Number of dice thrown on a turn

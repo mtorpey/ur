@@ -1,4 +1,4 @@
-from .ruleset import *
+from ur.rulesets import *
 from random import randint
 from copy import deepcopy
 
@@ -8,8 +8,8 @@ class IllegalMoveError(Exception):
 
 
 class GameState:
-    def __init__(self, ruleset_file=None):
-        self._ruleset = RuleSet(ruleset_file)
+    def __init__(self, ruleset: RuleSet):
+        self._ruleset = ruleset
 
         # Board information (hard-coded)
         # 0 = P0, 1 = P1, 2 = Empty, 3 = Off board
@@ -24,7 +24,7 @@ class GameState:
         # Play variables
         self._stock = [self._ruleset.nr_stones()] * 2
         self._home = [0, 0]
-        self._stones = [[], []]
+        self._stones: list[list[int]] = [[], []]
 
         self._last_roll = 0
         self._die_values = [False] * self._ruleset.nr_dice()
@@ -203,6 +203,9 @@ class GameState:
 
     def is_game_finished(self):
         return self.get_winner() is not None
+
+    def get_ruleset(self):
+        return self._ruleset
 
     ##################
     # Public commands

@@ -1,5 +1,8 @@
-# Irving Finkel's "simple" rules from the British Museum,
-# as described and played here: https://youtu.be/WZskjLq040I
+[Main]
+name = Irving Finkel
+description = Irving Finkel's "simple" rules from the British Museum
+url = https://youtu.be/WZskjLq040I
+
 [Rules]
 
 # Number of stones used by each player

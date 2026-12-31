@@ -1,5 +1,8 @@
-# Damian Walker's ruleset as described here:
-# https://boardgamegeek.com/filepage/41941/royal-game-ur
+[Main]
+name = Damian Walker
+description = Damian Walker's ruleset as described on BoardGameGeek
+url = https://boardgamegeek.com/filepage/41941/royal-game-ur
+
 [Rules]
 
 # Number of dice thrown on a turn

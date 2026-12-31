@@ -3,7 +3,8 @@ import sys
 from math import sqrt, pi, sin, cos
 from ur.ai import AIPlayer
 from ur.gamestate import GameState
-from ur.ruleset import DEFAULT_RULESET, RULESETS, RULESETS_DIR
+from ur.rulesets import DEFAULT_RULESET, RULESETS_DIR, RuleSet
+from ur import rulesets
 from tkinter import Tk, Canvas, Frame, Button, BOTH
 from tkinter import IntVar, StringVar, OptionMenu, Radiobutton, Label, TclError
 from tkinter import Text, Scrollbar, END, WORD
@@ -14,10 +15,10 @@ def sign(x):
    return 1 if x>0 else 0 if x == 0 else -1
 
 class UrUI(Frame):
-    def __init__(self, parent, ruleset):
+    def __init__(self, parent, ruleset: RuleSet):
         self._parent = parent
-        self._ruleset = ruleset
         self._game_state = GameState(ruleset)
+        self._ruleset = self._game_state.get_ruleset()
         Frame.__init__(self, parent)
 
         self._has_rolled = False
@@ -685,17 +686,15 @@ class OptsUI(Frame):
 
         # Rulesets
         ruleset_var = StringVar(self)
-        choices = RULESETS
-        ruleset_name = self._urui._ruleset.split('/')[-1] # TODO: get name from ruleset module
+        choices = rulesets.builtin_ruleset_names()
+        ruleset_name = self._urui._ruleset.name
         ruleset_var.set(ruleset_name)  # set the default option
         popupMenu = OptionMenu(self, ruleset_var, *choices)
         Label(self, text="Ruleset").grid(row=3, column=0)
         popupMenu.grid(row=4, column=0)
 
         def change_dropdown(*args):
-            ruleset = RULESET_DIR + '/' + ruleset_var.get()
-            print(ruleset)
-            self._urui._ruleset = ruleset
+            self._urui._ruleset = rulesets.builtin_ruleset_by_name(ruleset_var.get())
 
         ruleset_var.trace('w', change_dropdown)
 
@@ -767,9 +766,9 @@ def main():
    main_window = Tk()
 
    if len(sys.argv) > 1:
-      ruleset = sys.argv[1]
+      ruleset = rulesets.from_filename(sys.argv[1])
    else:
-      ruleset = None
+      ruleset = rulesets.default_ruleset()
 
    UrUI(main_window, ruleset)
    main_window.mainloop()

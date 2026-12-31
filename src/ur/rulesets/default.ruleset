@@ -1,5 +1,9 @@
-# A simple but nice set of rules, as implemented by galacticdroids here:
-# https://play.google.com/store/apps/details?id=com.galaticdroids.royalGameOfUr
+[Main]
+
+name = Default
+description = A simple but nice set of rules, as implemented by galacticdroids
+url = https://play.google.com/store/apps/details?id=com.galaticdroids.royalGameOfUr
+
 [Rules]
 
 # Number of stones used by each player
