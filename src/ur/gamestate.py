@@ -13,9 +13,11 @@ class GameState:
 
         # Board information (hard-coded)
         # 0 = P0, 1 = P1, 2 = Empty, 3 = Off board
-        self._spaces = [[2, 2, 2, 2, 3, 3, 2, 2],
-                        [2, 2, 2, 2, 2, 2, 2, 2],
-                        [2, 2, 2, 2, 3, 3, 2, 2]]
+        self._spaces = [
+            [2, 2, 2, 2, 3, 3, 2, 2],
+            [2, 2, 2, 2, 2, 2, 2, 2],
+            [2, 2, 2, 2, 3, 3, 2, 2],
+        ]
         self._height = len(self._spaces)
         self._width = len(self._spaces[0])
         self._rosette_rows = [0, 0, 1, 2, 2]
@@ -62,14 +64,16 @@ class GameState:
         if path_to > self._ruleset.path_length():  # we assume this is legal
             self._home[player_no] += 1
         else:
-            if self.get_path_space(player_no, path_to) == 1-player_no:
-                self.__remove_stone(1-player_no,
-                                    self.__other_path(player_no, path_to))
-                self._stock[1-player_no] += 1
+            if self.get_path_space(player_no, path_to) == 1 - player_no:
+                self.__remove_stone(
+                    1 - player_no, self.__other_path(player_no, path_to)
+                )
+                self._stock[1 - player_no] += 1
             self.__add_stone(player_no, path_to)
             # Extra turn for rosette?
-            if (self._ruleset.rosette_extra_turn() and
-                    self.is_rosette_path(player_no, path_to)):
+            if self._ruleset.rosette_extra_turn() and self.is_rosette_path(
+                player_no, path_to
+            ):
                 self._extra_turn = True
 
         # Extra turn for special roll?
@@ -87,8 +91,10 @@ class GameState:
     def __other_path(self, player_no, path_pos):
         row, col = self.path_coords(player_no, path_pos)
         for i in range(self._ruleset.path_length() + 1):
-            if (self._ruleset.path_to_row(1-player_no, i) == row and
-                    self._ruleset.path_to_col(1-player_no, i) == col):
+            if (
+                self._ruleset.path_to_row(1 - player_no, i) == row
+                and self._ruleset.path_to_col(1 - player_no, i) == col
+            ):
                 return i
 
     #########################
@@ -110,8 +116,7 @@ class GameState:
         assert type(path_from) is int
         assert path_from >= 0 and path_from <= self._ruleset.path_length()
 
-        if path_from != 0 and \
-           self.get_path_space(player_no, path_from) != player_no:
+        if path_from != 0 and self.get_path_space(player_no, path_from) != player_no:
             return False
         if path_from == 0 and self.get_stock(player_no) < 1:
             return False
@@ -119,14 +124,18 @@ class GameState:
         if path_to == 0:
             return False
         if path_to > self._ruleset.path_length():
-            return (path_to == self._ruleset.path_length() + 1 or
-                    not self._ruleset.exact_roll_bearoff())
+            return (
+                path_to == self._ruleset.path_length() + 1
+                or not self._ruleset.exact_roll_bearoff()
+            )
         space_to = self.get_path_space(player_no, path_to)
         if space_to == player_no:
             return False
-        if (self._ruleset.rosette_safe_square() and
-            self.is_rosette_path(player_no, path_to) and
-                space_to == 1-player_no):
+        if (
+            self._ruleset.rosette_safe_square()
+            and self.is_rosette_path(player_no, path_to)
+            and space_to == 1 - player_no
+        ):
             return False
         return True
 
@@ -137,8 +146,11 @@ class GameState:
             roll_value = self.get_current_roll_value()
 
         moves = []
-        return [i for i in [0] + sorted(self.get_stones(player_no))
-                if self.is_legal_move(i, player_no, roll_value)]
+        return [
+            i
+            for i in [0] + sorted(self.get_stones(player_no))
+            if self.is_legal_move(i, player_no, roll_value)
+        ]
 
     def path_coords(self, player_no, path_pos):
         assert path_pos <= self._ruleset.path_length()
@@ -153,7 +165,7 @@ class GameState:
         assert player_no == 0 or player_no == 1
         assert row >= 0 and row < self._height
         assert col >= 0 and col < self._width
-        for pos in range(1, self._ruleset.path_length()+1):
+        for pos in range(1, self._ruleset.path_length() + 1):
             if (row, col) == self.path_coords(player_no, pos):
                 return pos
         return None
@@ -247,12 +259,12 @@ class GameState:
         elif path_pos < 0 or path_pos > self._ruleset.path_length():
             raise ValueError
         else:
-            if self.is_legal_move(path_pos,
-                                  self.get_current_player(),
-                                  self.get_current_roll_value()):
-                self.__move(path_pos,
-                            self.get_current_player(),
-                            self.get_current_roll_value())
+            if self.is_legal_move(
+                path_pos, self.get_current_player(), self.get_current_roll_value()
+            ):
+                self.__move(
+                    path_pos, self.get_current_player(), self.get_current_roll_value()
+                )
             else:
                 raise IllegalMoveError
 

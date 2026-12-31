@@ -6,34 +6,38 @@ from ur.ai import AIPlayer
 from ur.gamestate import *
 
 ai_sleep = 1.0
-stone_symbols = ['O', 'X']
+stone_symbols = ["O", "X"]
 
 
 def print_board(game_state):
 
     box = [
-        u'\u2500',  # -  0
-        u'\u2502',  # |  1
-        u'\u250C',  # r  2
-        u'\u2510',  # '| 3
-        u'\u2514',  # L  4
-        u'\u2518',  # J  5
-        u'\u251C',  # |- 6
-        u'\u2524',  # -| 7
-        u'\u252C',  # T  8
-        u'\u2534',  # _|_9
-        u'\u253C'  # + 10
+        "\u2500",  # -  0
+        "\u2502",  # |  1
+        "\u250c",  # r  2
+        "\u2510",  # '| 3
+        "\u2514",  # L  4
+        "\u2518",  # J  5
+        "\u251c",  # |- 6
+        "\u2524",  # -| 7
+        "\u252c",  # T  8
+        "\u2534",  # _|_9
+        "\u253c",  # + 10
     ]
 
-    cell_chars = {0: stone_symbols[0], 1: stone_symbols[1], 2: ' ', 3: ' '}
+    cell_chars = {0: stone_symbols[0], 1: stone_symbols[1], 2: " ", 3: " "}
 
     def cell_char(game_state, row, col):
         return cell_chars[game_state.get_space(row, col)]
 
     def is_on_board(row, col):
-        return (row >= 0 and row < height and
-                col >= 0 and col < width and
-                (row == 1 or col < 4 or col > 5))
+        return (
+            row >= 0
+            and row < height
+            and col >= 0
+            and col < width
+            and (row == 1 or col < 4 or col > 5)
+        )
 
     height = 3
     width = 8
@@ -45,9 +49,9 @@ def print_board(game_state):
     line += "#"
     for col in range(width):
         if is_on_board(0, col):
-            line += box[0]*cell_width
+            line += box[0] * cell_width
         else:
-            line += " "*cell_width
+            line += " " * cell_width
         line += "#"
     lines.append(line)
     line = ""
@@ -70,9 +74,9 @@ def print_board(game_state):
         line += "#"
         for col in range(width):
             if is_on_board(row, col) or is_on_board(row + 1, col):
-                line += box[0]*cell_width
+                line += box[0] * cell_width
             else:
-                line += " "*cell_width
+                line += " " * cell_width
             line += "#"
         lines.append(line)
         line = ""
@@ -81,20 +85,35 @@ def print_board(game_state):
     for row in range(len(lines)):
         lines[row] = list(lines[row])
         for col in range(len(lines[row])):
-            if lines[row][col] == '#':
+            if lines[row][col] == "#":
                 id = 0
-                if not (row-1 < 0 or lines[row-1][col] == " "):
+                if not (row - 1 < 0 or lines[row - 1][col] == " "):
                     id += 8  # up
-                if not (col+1 >= len(lines[row]) or lines[row][col+1] == " "):
+                if not (col + 1 >= len(lines[row]) or lines[row][col + 1] == " "):
                     id += 4  # right
-                if not (row+1 >= len(lines) or lines[row+1][col] == " "):
+                if not (row + 1 >= len(lines) or lines[row + 1][col] == " "):
                     id += 2  # down
-                if not (col-1 < 0 or lines[row][col-1] == " "):
+                if not (col - 1 < 0 or lines[row][col - 1] == " "):
                     id += 1  # left
                 # [up right down left] bit lineing
-                corners = [" ", "A", "A", box[3], "A", box[0], box[2], box[8],
-                           "A", box[5], box[1], box[7], box[4], box[9], box[6],
-                           box[10]]
+                corners = [
+                    " ",
+                    "A",
+                    "A",
+                    box[3],
+                    "A",
+                    box[0],
+                    box[2],
+                    box[8],
+                    "A",
+                    box[5],
+                    box[1],
+                    box[7],
+                    box[4],
+                    box[9],
+                    box[6],
+                    box[10],
+                ]
                 lines[row][col] = corners[id]
 
     # Add indicators
@@ -121,7 +140,7 @@ def main():
         ruleset = rulesets.from_filename(sys.argv[1])
     else:
         ruleset = rulesets.default_ruleset()
-    
+
     try:
         game_state = GameState(ruleset)
     except IOError:

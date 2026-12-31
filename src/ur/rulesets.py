@@ -10,6 +10,7 @@ from importlib.resources.abc import Traversable
 RULESETS_DIR = resources.files() / "rulesets"
 DEFAULT_RULESET = RULESETS_DIR / "default.ruleset"
 
+
 class RuleSet:
     def __init__(self, path: Traversable):
         parser = configparser.ConfigParser()
@@ -33,12 +34,11 @@ class RuleSet:
             path_rows = parser.get("Rules", "path_rows")
             path_cols = parser.get("Rules", "path_cols")
             extra_turn_moves = parser.get("Rules", "extra_turn_moves")
-            self._rosette_extra_turn = parser.getboolean(
-                "Rules", "rosette_extra_turn")
+            self._rosette_extra_turn = parser.getboolean("Rules", "rosette_extra_turn")
             self._rosette_safe_square = parser.getboolean(
-                "Rules", "rosette_safe_square")
-            self._exact_roll_bearoff = parser.getboolean(
-                "Rules", "exact_roll_bearoff")
+                "Rules", "rosette_safe_square"
+            )
+            self._exact_roll_bearoff = parser.getboolean("Rules", "exact_roll_bearoff")
 
             # Process the options
             self._roll_values = comma_separated_ints(roll_values)
@@ -67,7 +67,7 @@ class RuleSet:
         return self._roll_values[roll]
 
     def path_to_row(self, player_no, path_pos):
-        assert (player_no == 0 or player_no == 1)
+        assert player_no == 0 or player_no == 1
         row = self._path_to_row[path_pos]
         if player_no == 0 or row is None:
             return row
@@ -144,7 +144,7 @@ If you move a stone onto a rosette, you get another turn straight away.
 A stone that lies on a rosette is "safe": other stones cannot land on it.
 """
 
-        return '\n\n'.join([textwrap.fill(s, width=10000) for s in str.split('\n\n')])
+        return "\n\n".join([textwrap.fill(s, width=10000) for s in str.split("\n\n")])
 
     def _describe_rolls(self):
         """Describe how the dice rolls correspond to movement.
@@ -161,20 +161,21 @@ A stone that lies on a rosette is "safe": other stones cannot land on it.
             s = "a number of spaces equal to the number you rolled."
         elif len(exceptions) == 1:
             i = exceptions[0]
-            s = ("a number of spaces equal to the number you rolled,\n" +
-                 f"except if you rolled a {i} (in which case move {rv[i]})" +
-                 ".")
+            s = (
+                "a number of spaces equal to the number you rolled,\n"
+                + f"except if you rolled a {i} (in which case move {rv[i]})"
+                + "."
+            )
         else:
             moves = [f"if you roll {i}, move {rv[i]}" for i in range(len(rv))]
-            s = "according to the following rule:\n" + '; '.join(moves) + "."
+            s = "according to the following rule:\n" + "; ".join(moves) + "."
 
         # Moves that get you an extra turn
-        extra = [str(i) for i in range(len(rv))
-                 if rv[i] in self.extra_turn_moves()]
+        extra = [str(i) for i in range(len(rv)) if rv[i] in self.extra_turn_moves()]
         if extra != []:
             s += "  If you rolled a "
             if len(extra) > 2:
-                s += ", ".join(extra[:-2]) + ', '
+                s += ", ".join(extra[:-2]) + ", "
             if len(extra) > 0:
                 s += " or ".join(extra[-2:])  # TODO: broken
             s += ", you get another turn!"
@@ -197,22 +198,30 @@ def builtin_rulesets() -> dict[str, RuleSet]:
     builtin_rulesets = [RuleSet(path) for path in RULESETS_DIR.iterdir()]
     return {r.name: r for r in builtin_rulesets}
 
+
 def builtin_ruleset_names() -> Iterable[str]:
     return builtin_rulesets().keys()
+
 
 def builtin_ruleset_by_name(name: str) -> RuleSet:
     return builtin_rulesets()[name]
 
+
 def default_ruleset() -> RuleSet:
     return builtin_ruleset_by_name("Default")
 
+
 def from_filename(filename: str) -> RuleSet:
     # Be generous with accepting filename format: literal path, or provided in package
-    paths = [p for p in [
-        Path(filename),
-        RULESETS_DIR / filename,
-        RULESETS_DIR / (filename + ".ruleset")
-    ] if p.is_file()]
+    paths = [
+        p
+        for p in [
+            Path(filename),
+            RULESETS_DIR / filename,
+            RULESETS_DIR / (filename + ".ruleset"),
+        ]
+        if p.is_file()
+    ]
     if len(paths) == 0:
         raise FileNotFoundError
     else:
