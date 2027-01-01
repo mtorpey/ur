@@ -1,15 +1,33 @@
 import sys
+from math import cos, pi, sin, sqrt
+from random import uniform
+from tkinter import (
+    BOTH,
+    END,
+    LEFT,
+    NW,
+    RIGHT,
+    TOP,
+    WORD,
+    Button,
+    Canvas,
+    Frame,
+    IntVar,
+    Label,
+    OptionMenu,
+    Radiobutton,
+    S,
+    Scrollbar,
+    StringVar,
+    Text,
+    Tk,
+    Y,
+)
 
-from math import sqrt, pi, sin, cos
+from ur import rulesets
 from ur.ai import AIPlayer
 from ur.gamestate import GameState
-from ur.rulesets import DEFAULT_RULESET, RULESETS_DIR, RuleSet
-from ur import rulesets
-from tkinter import Tk, Canvas, Frame, Button, BOTH
-from tkinter import IntVar, StringVar, OptionMenu, Radiobutton, Label, TclError
-from tkinter import Text, Scrollbar, END, WORD
-from tkinter import TOP, LEFT, RIGHT, NW, S, Y
-from random import uniform
+from ur.rulesets import RuleSet
 
 
 def sign(x):
@@ -47,7 +65,7 @@ class UrUI(Frame):
         self._initAI()
 
         self.__initUI()
-        parent.geometry("%dx%d" % (self._width, self._height))
+        parent.geometry(f"{self._width:.0f}x{self._height:.0f}")
         parent.protocol("WM_DELETE_WINDOW", self.on_closing)
 
         self._delay = 1000
@@ -229,7 +247,6 @@ class UrUI(Frame):
         y1 = []
         y2 = []
         for i in range(len(die_values)):
-            value = die_values[i]
             x0.append(uniform(bx0, bx1))
             y0.append(uniform(by0, by1))
             angle1 = uniform(0, 2 * pi)
@@ -626,8 +643,8 @@ class UrUI(Frame):
         # print('Window resized: ', str(event.width), 'x', str(event.height))
         # print('_side =', str(self._side))
         self._side = min(
-            int(round(event.width / (self._game_state.get_width() + 0.5))),
-            int(round(event.height / (self._game_state.get_height() + 1.75))),
+            round(event.width / (self._game_state.get_width() + 0.5)),
+            round(event.height / (self._game_state.get_height() + 1.75)),
         )
         # TODO: don't duplicate the code below
         self._margin = self._side / 4

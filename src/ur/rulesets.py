@@ -1,11 +1,10 @@
 import configparser
+import re
+import textwrap
 from collections.abc import Iterable
 from importlib import resources
-import re
-import sys
-import textwrap
-from pathlib import Path
 from importlib.resources.abc import Traversable
+from pathlib import Path
 
 RULESETS_DIR = resources.files() / "rulesets"
 DEFAULT_RULESET = RULESETS_DIR / "default.ruleset"
@@ -47,9 +46,9 @@ class RuleSet:
             self._extra_turn_moves = comma_separated_ints(extra_turn_moves)
 
             # Sanity-check the options
-            if len(self._roll_values) != self._nr_dice + 1:
-                raise BadRuleSetError
-            elif len(self._path_to_row) != len(self._path_to_col):
+            if len(self._roll_values) != self._nr_dice + 1 or len(
+                self._path_to_row
+            ) != len(self._path_to_col):
                 raise BadRuleSetError
 
         except configparser.Error:
@@ -97,7 +96,7 @@ class RuleSet:
         return roll_value in self._extra_turn_moves
 
     def rules_explanation(self):
-        """Returns a full description of the rules of this ruleset."""
+        """Return a full description of the rules of this ruleset."""
         str = f"""ROYAL GAME OF UR
 
 An ancient game for 2 players

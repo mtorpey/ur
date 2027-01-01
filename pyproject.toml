@@ -31,3 +31,19 @@ build-backend = "flit_core.buildapi"
 dev = [
     "ruff>=0.17.8",
 ]
+
+[tool.ruff.lint]
+extend-select = [
+#   "ALL",
+    "D401",   # Docstring summary must be imperative
+    "D404",   # Docstrings must not start with "This"
+]
+ignore = [
+    "CPY001", # Missing copyright notice
+    "S101",   # Use of assert
+    "TD002",  # Missing author in TODO
+    "TD003",  # Missing issue link in TODO
+]
+
+[tool.ruff.lint.pydocstyle]
+convention = "google"

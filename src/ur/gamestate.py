@@ -1,6 +1,7 @@
-from ur.rulesets import *
-from random import randint
 from copy import deepcopy
+from random import randint
+
+from ur.rulesets import *
 
 
 class IllegalMoveError(Exception):
@@ -131,13 +132,11 @@ class GameState:
         space_to = self.get_path_space(player_no, path_to)
         if space_to == player_no:
             return False
-        if (
+        return not (
             self._ruleset.rosette_safe_square()
             and self.is_rosette_path(player_no, path_to)
             and space_to == 1 - player_no
-        ):
-            return False
-        return True
+        )
 
     def get_legal_moves(self, player_no=None, roll_value=None):
         if player_no is None:
@@ -145,7 +144,6 @@ class GameState:
         if roll_value is None:
             roll_value = self.get_current_roll_value()
 
-        moves = []
         return [
             i
             for i in [0] + sorted(self.get_stones(player_no))
