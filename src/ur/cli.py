@@ -1,9 +1,7 @@
 import sys
-from time import sleep
+import time
 
-from ur import rulesets
-from ur.ai import AIPlayer
-from ur.gamestate import *
+from ur import ai, gamestate, rulesets
 
 ai_sleep = 1.0
 stone_symbols = ["O", "X"]
@@ -127,7 +125,7 @@ def main():
         ruleset = rulesets.default_ruleset()
 
     try:
-        game_state = GameState(ruleset)
+        game_state = gamestate.GameState(ruleset)
     except OSError:
         print("File not found: " + ruleset)
         sys.exit()
@@ -153,7 +151,7 @@ def main():
             ai_players.append(None)
             descriptions.append(stone_symbols[i] + " (human)")
         else:
-            ai_players.append(AIPlayer())
+            ai_players.append(ai.AIPlayer())
             descriptions.append(stone_symbols[i] + " (AI)")
 
     while not game_state.is_game_finished():
@@ -166,7 +164,7 @@ def main():
         )
         if ai_players[player_no]:
             # AI turn
-            sleep(ai_sleep)
+            time.sleep(ai_sleep)
             x = ai_players[player_no].get_move(game_state)
             print(descriptions[player_no] + " chooses " + str(x) + "...")
             game_state.send_move(x)
@@ -184,7 +182,7 @@ def main():
                 game_state.send_move(x)
             except ValueError:
                 print("Not a valid number.")
-            except IllegalMoveError:
+            except gamestate.IllegalMoveError:
                 print("Illegal move.")
 
     print_board(game_state)
