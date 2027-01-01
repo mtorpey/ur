@@ -175,10 +175,14 @@ def main():
         print_board(game_state)
         player_no = game_state.get_current_player()
         legal_moves = game_state.get_legal_moves()
-        print(descriptions[player_no] + " rolls a " +
-              str(game_state.get_current_roll()) + " and must move " +
-              str(game_state.get_current_roll_value()) + " " +
-              str(legal_moves) + ":")
+        print(
+            "{} rolls a {} and must move {} {}:".format(
+                descriptions[player_no],
+                game_state.get_current_roll(),
+                game_state.get_current_roll_value(),
+                legal_moves,
+            )
+        )
         if ai_players[player_no]:
             # AI turn
             sleep(ai_sleep)

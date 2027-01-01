@@ -52,7 +52,13 @@ class AIPlayer:
                 return 1
 
             # advantage for current player
-            exp_roll = sum([state.get_roll_value(i) * math.comb(nr_dice, i) for i in range(nr_dice + 1)]) / 2**nr_dice
+            exp_roll = (
+                sum(
+                    state.get_roll_value(i) * math.comb(nr_dice, i)
+                    for i in range(nr_dice + 1)
+                )
+                / 2**nr_dice
+            )
             pips[state.get_current_player()] -= exp_roll / 2
 
             if pips[0] < pips[1]:  # P0 winning

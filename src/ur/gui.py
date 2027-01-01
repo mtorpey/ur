@@ -27,10 +27,10 @@ class UrUI(Frame):
 
         self._side = 150
         self._margin = self._side / 4
-        self._width = (self._margin * 2 +
-                       self._side * self._game_state.get_width())
-        self._height = (self._margin * 3 + self._side +
-                        self._side * self._game_state.get_height())
+        self._width = self._margin * 2 + self._side * self._game_state.get_width()
+        self._height = (
+            self._margin * 3 + self._side + self._side * self._game_state.get_height()
+        )
         self._x_indent = 0
         self._line_width = self._side / 20
 
@@ -169,27 +169,28 @@ class UrUI(Frame):
         yc = (y0 + y1) / 2
         d = (x1 - x0) / (2 + sqrt(2))  # dist from corner to rosette point
         D = d / sqrt(2)  # horizontal component of d
-        paths = [
-            [xc, yc, xc, yc - d, x1 - d, y0, xc + D, yc - D, col1],
-            [xc, yc, xc + d, yc, x1, y1 - d, xc + D, yc + D, col1],
-            [xc, yc, xc, yc + d, x0 + d, y1, xc - D, yc + D, col1],
-            [xc, yc, xc - d, yc, x0, y0 + d, xc - D, yc - D, col1],
-            [xc, yc, xc, yc - d, x0 + d, y0, xc - D, yc - D, col2],
-            [xc, yc, xc + d, yc, x1, y0 + d, xc + D, yc - D, col2],
-            [xc, yc, xc, yc + d, x1 - d, y1, xc + D, yc + D, col2],
-            [xc, yc, xc - d, yc, x0, y1 - d, xc - D, yc + D, col2],
+        paths_colors = [
+            ([xc, yc, xc, yc - d, x1 - d, y0, xc + D, yc - D], col1),
+            ([xc, yc, xc + d, yc, x1, y1 - d, xc + D, yc + D], col1),
+            ([xc, yc, xc, yc + d, x0 + d, y1, xc - D, yc + D], col1),
+            ([xc, yc, xc - d, yc, x0, y0 + d, xc - D, yc - D], col1),
+            ([xc, yc, xc, yc - d, x0 + d, y0, xc - D, yc - D], col2),
+            ([xc, yc, xc + d, yc, x1, y0 + d, xc + D, yc - D], col2),
+            ([xc, yc, xc, yc + d, x1 - d, y1, xc + D, yc + D], col2),
+            ([xc, yc, xc - d, yc, x0, y1 - d, xc - D, yc + D], col2),
         ]
-        for p in paths:
-            self.canvas.create_polygon(p[0], p[1], p[2], p[3],
-                                       p[4], p[5], p[6], p[7],
-                                       fill=p[8], width=w,
-                                       outline=line, tags="board")
+        for path, color in paths_colors:
+            self.canvas.create_polygon(
+                path,
+                fill=color,
+                width=w,
+                outline=line,
+                tags="board",
+            )
         rad = (x1 - x0) / 7
         self.canvas.create_oval(
-            xc - rad,
-            yc - rad,
-            xc + rad,
-            yc + rad,
+            (xc - rad, yc - rad),
+            (xc + rad, yc + rad),
             width=w,
             fill=col1,
             outline=line,
@@ -307,12 +308,9 @@ class UrUI(Frame):
             xm = (x0[i] + x1[i] + x2[i]) / 3
             ym = (y0[i] + y1[i] + y2[i]) / 3 - (side / 5)  # perspective
             self.canvas.create_polygon(
-                x0[i],
-                y0[i],
-                x1[i],
-                y1[i],
-                x2[i],
-                y2[i],
+                (x0[i], y0[i]),
+                (x1[i], y1[i]),
+                (x2[i], y2[i]),
                 width=w,
                 fill=face,
                 outline=line,
@@ -350,14 +348,10 @@ class UrUI(Frame):
             else:
                 # Side tip #2
                 self.canvas.create_polygon(
-                    x1[i],
-                    y1[i],
-                    (n * x1[i] + x0[i]) / (n + 1),
-                    (n * y1[i] + y0[i]) / (n + 1),
-                    (n * x1[i] + xm) / (n + 1),
-                    (n * y1[i] + ym) / (n + 1),
-                    (n * x1[i] + x2[i]) / (n + 1),
-                    (n * y1[i] + y2[i]) / (n + 1),
+                    (x1[i], y1[i]),
+                    ((n * x1[i] + x0[i]) / (n + 1), (n * y1[i] + y0[i]) / (n + 1)),
+                    ((n * x1[i] + xm) / (n + 1), (n * y1[i] + ym) / (n + 1)),
+                    ((n * x1[i] + x2[i]) / (n + 1), (n * y1[i] + y2[i]) / (n + 1)),
                     width=0,
                     fill=tip,
                     outline=tip,
@@ -365,15 +359,19 @@ class UrUI(Frame):
                 )
 
             # Grey outline
-            self.canvas.create_line(x0[i], y0[i], xm, ym,
-                                    x1[i], y1[i], xm, ym,
-                                    x2[i], y2[i],
-                                    x0[i], y0[i],
-                                    x1[i], y1[i],
-                                    x2[i], y2[i],
-                                    width=w,
-                                    fill=line,
-                                    tags="dice")
+            self.canvas.create_line(
+                (x0[i], y0[i]),
+                (xm, ym),
+                (x1[i], y1[i]),
+                (xm, ym),
+                (x2[i], y2[i]),
+                (x0[i], y0[i]),
+                (x1[i], y1[i]),
+                (x2[i], y2[i]),
+                width=w,
+                fill=line,
+                tags="dice",
+            )
 
     def __draw_stone(self, row, col, player_no, y_offset=0):
         color = ["black", "white"][player_no]
@@ -399,10 +397,8 @@ class UrUI(Frame):
             for dy in [-u, +u]:
                 x, y = xc + dx - dot_width / 2, yc + dy - dot_width / 2
                 self.canvas.create_oval(
-                    x,
-                    y,
-                    x + dot_width,
-                    y + dot_width,
+                    (x, y),
+                    (x + dot_width, y + dot_width),
                     fill=dot_color,
                     width=0,
                     tags="stones",
@@ -472,10 +468,8 @@ class UrUI(Frame):
                 xc, yc = path[i]
                 rad = w / 2 + self._side / 15
                 self.canvas.create_oval(
-                    xc - rad,
-                    yc - rad,
-                    xc + rad,
-                    yc + rad,
+                    (xc - rad, yc - rad),
+                    (xc + rad, yc + rad),
                     width=0,
                     fill=col,
                     tags="path",
@@ -615,10 +609,8 @@ class UrUI(Frame):
         x1 = self._margin + (col + 1) * self._side - 1 + self._x_indent
         y1 = self._margin + (row + 1) * self._side - 1
         self.canvas.create_rectangle(
-            x0,
-            y0,
-            x1,
-            y1,
+            (x0, y0),
+            (x1, y1),
             width=self._line_width * 1.5,
             outline=color,
             tags="highlights",
@@ -719,8 +711,7 @@ class UrUI(Frame):
         x = self._width / 2 + self._x_indent
         y = self._height
         self.canvas.create_text(
-            x,
-            y,
+            (x, y),
             text=string,
             tags="roll",
             fill="black",
@@ -734,9 +725,6 @@ class OptsUI(Frame):
         self._urui = urui
         Frame.__init__(self, parent)
         self.__initUI()
-        #self._width = 300
-        #self._height = 300
-        #parent.geometry("%dx%d" % (self._width, self._height))
         parent.protocol("WM_DELETE_WINDOW", self.on_closing)
 
     def __initUI(self):
