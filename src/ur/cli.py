@@ -10,21 +10,6 @@ stone_symbols = ["O", "X"]
 
 
 def print_board(game_state):
-
-    box = [
-        "\u2500",  # -  0
-        "\u2502",  # |  1
-        "\u250c",  # r  2
-        "\u2510",  # '| 3
-        "\u2514",  # L  4
-        "\u2518",  # J  5
-        "\u251c",  # |- 6
-        "\u2524",  # -| 7
-        "\u252c",  # T  8
-        "\u2534",  # _|_9
-        "\u253c",  # + 10
-    ]
-
     cell_chars = {0: stone_symbols[0], 1: stone_symbols[1], 2: " ", 3: " "}
 
     def cell_char(game_state, row, col):
@@ -49,7 +34,7 @@ def print_board(game_state):
     line += "#"
     for col in range(width):
         if is_on_board(0, col):
-            line += box[0] * cell_width
+            line += "─" * cell_width
         else:
             line += " " * cell_width
         line += "#"
@@ -57,7 +42,7 @@ def print_board(game_state):
     line = ""
     for row in range(height):
         if is_on_board(row, 0):
-            line += box[1]
+            line += "│"
         else:
             line += " "
         for col in range(width):
@@ -66,7 +51,7 @@ def print_board(game_state):
             else:
                 line += " " + cell_char(game_state, row, col) + " "
             if is_on_board(row, col) or is_on_board(row, col + 1):
-                line += box[1]
+                line += "│"
             else:
                 line += " "
         lines.append(line)
@@ -74,7 +59,7 @@ def print_board(game_state):
         line += "#"
         for col in range(width):
             if is_on_board(row, col) or is_on_board(row + 1, col):
-                line += box[0] * cell_width
+                line += "─" * cell_width
             else:
                 line += " " * cell_width
             line += "#"
@@ -100,19 +85,19 @@ def print_board(game_state):
                     " ",
                     "A",
                     "A",
-                    box[3],
+                    "┐",
                     "A",
-                    box[0],
-                    box[2],
-                    box[8],
+                    "─",
+                    "┌",
+                    "┬",
                     "A",
-                    box[5],
-                    box[1],
-                    box[7],
-                    box[4],
-                    box[9],
-                    box[6],
-                    box[10],
+                    "┘",
+                    "│",
+                    "┤",
+                    "└",
+                    "┴",
+                    "├",
+                    "┼",
                 ]
                 lines[row][col] = corners[id]
 
