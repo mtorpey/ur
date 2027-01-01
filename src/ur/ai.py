@@ -1,27 +1,56 @@
+import copy
 import math
-from copy import deepcopy
+
+from ur import gamestate
 
 
 class AIPlayer:
-    # Ur is totally Markov, so an AI player stores nothing at the moment
-    # def __init__(self):
+    """A single player for Ur.
 
-    def get_move(self, game_state, depth=3):
-        return self.get_best_move_and_value(game_state, depth)[0]
+    The game is totally Markov and the AI has no memory, so an AI player stores
+    nothing at the moment.
+    """
 
-    def get_best_move_and_value(self, game_state, depth):
+    def get_move(self, game_state: gamestate.GameState, depth: int = 3) -> int | None:
+        """Return the move chosen by the AI for the current player.
+
+        Args:
+            game_state: Game state for which the next move is being chosen.
+            depth: How deep to explore the game tree in the expectiminimax search.
+
+        Returns:
+            The chosen move as an int describing the path position to move from,
+            or None if no move is available.
+        """
+        move, _ = self.get_best_move_and_value(game_state, depth)
+        return move
+
+    def get_best_move_and_value(
+        self, game_state: gamestate.GameState, depth: int
+    ) -> tuple[int | None, float]:
+        """Return the move chosen by the AI, and its expected value.
+
+        Args:
+            game_state: Game state for which the next move is being chosen.
+            depth: How deep to explore the game tree in the expectiminimax search.
+
+        Returns:
+            The chosen move as described in get_move, and the expected value of
+            the resulting position, as a float where 0 represents certainty of
+            P0 winning and 1 represents certainty of P1 winning.
+        """
         player_no = game_state.get_current_player()
         roll_value = game_state.get_current_roll_value()
 
         legal_moves = game_state.get_legal_moves(player_no, roll_value)
         if not legal_moves:
-            try_state = deepcopy(game_state)
+            try_state = copy.deepcopy(game_state)
             try_state.send_move(None)
             return (None, self.evaluate_gamestate(try_state, depth))
 
         move_values = []
         for move in legal_moves:
-            try_state = deepcopy(game_state)
+            try_state = copy.deepcopy(game_state)
             try_state.send_move(move)
             move_values.append(self.evaluate_gamestate(try_state, depth))
 
@@ -29,8 +58,8 @@ class AIPlayer:
         move = legal_moves[move_values.index(best_value)]
         return (move, best_value)
 
-    def evaluate_gamestate(self, state, depth):
-        """Return value of game between 0=P0wins and 1=P1wins"""
+    def evaluate_gamestate(self, state: gamestate.GameState, depth: int) -> float:
+        """Return the value of the game state, between 0=P0wins and 1=P1wins."""
         if state.is_game_finished():
             return state.get_winner()
         nr_dice = state.get_nr_dice()
@@ -67,9 +96,9 @@ class AIPlayer:
 
         # go one level deeper for each possible roll
         assert depth > 0
-        total = 0
+        total = 0.0
         for roll in range(nr_dice + 1):
             try_state = state.force_current_roll(roll)
-            value = self.get_best_move_and_value(try_state, depth=depth - 1)[1]
+            _, value = self.get_best_move_and_value(try_state, depth=depth - 1)
             total += value * math.comb(nr_dice, roll)
         return total / 2**nr_dice
