@@ -61,7 +61,10 @@ class AIPlayer:
     def evaluate_gamestate(self, state: gamestate.GameState, depth: int) -> float:
         """Return the value of the game state, between 0=P0wins and 1=P1wins."""
         if state.is_game_finished():
-            return state.get_winner()
+            winner = state.get_winner()
+            assert winner is not None
+            return winner
+
         nr_dice = state.get_nr_dice()
 
         if depth == 0:
